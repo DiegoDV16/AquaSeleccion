@@ -5,7 +5,7 @@
  * POST /backend/api/candidatos/listar.php
  * Devuelve los candidatos registrados (externos e internos) con su cargo,
  * familia, ultima solicitud y estado derivado del proceso de evaluacion.
- * Solo accesible con sesion activa de Analista de Reclutamiento.
+ * Solo accesible con sesion activa de Analista o Administrador.
  */
 
 declare(strict_types=1);

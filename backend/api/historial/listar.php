@@ -24,7 +24,21 @@ if (!in_array($tipoGestion, ['todas', 'externa', 'interna'], true)) {
     responder(['ok' => false, 'mensaje' => 'El tipo de gestion indicado no es valido.'], 400);
 }
 
-if (!in_array($estado, ['todos', 'pendiente', 'en_proceso', 'finalizada'], true)) {
+$estadosValidos = [
+    'todos',
+    'pendiente',
+    'en_proceso',
+    'pendiente_analista',
+    'devuelta_evaluador',
+    'aprobada_evaluador',
+    'rechazada_analista',
+    'pendiente_jefatura',
+    'seleccionado',
+    'rechazado',
+    'finalizada',
+];
+
+if (!in_array($estado, $estadosValidos, true)) {
     responder(['ok' => false, 'mensaje' => 'El estado indicado no es valido.'], 400);
 }
 

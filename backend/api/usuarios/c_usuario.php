@@ -70,7 +70,7 @@ try {
         ':idRol' => $idRol,
         ':nombres' => $nombres,
         ':apellidoPaterno' => $apellidoPaterno,
-        ':apellidoMaterno' => $apellidoMaterno === '' ? null : $apellidoMaterno,
+        ':apellidoMaterno' => $apellidoMaterno,
         ':correo' => $correo,
         ':contrasena' => $hash,
         ':estado' => $estadoInt,

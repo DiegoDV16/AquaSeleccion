@@ -61,13 +61,19 @@ export default function EvaluadorMisSolicitudes() {
     () =>
       filtroEstado === 'todas'
         ? solicitudes
-        : solicitudes.filter((solicitud) => solicitud.estado === filtroEstado),
+        : filtroEstado === 'finalizadas'
+          ? solicitudes.filter((solicitud) => ['finalizada', 'seleccionado', 'rechazado', 'rechazada_analista'].includes(solicitud.estado))
+          : filtroEstado === 'en_proceso'
+            ? solicitudes.filter((solicitud) => ['en_proceso', 'devuelta_evaluador', 'aprobada_evaluador'].includes(solicitud.estado))
+            : solicitudes.filter((solicitud) => solicitud.estado === filtroEstado),
     [solicitudes, filtroEstado],
   );
 
   const pendientes = solicitudes.filter((solicitud) => solicitud.estado === 'pendiente').length;
-  const enProceso = solicitudes.filter((solicitud) => solicitud.estado === 'en_proceso').length;
-  const finalizadas = solicitudes.filter((solicitud) => solicitud.estado === 'finalizada').length;
+  const enProceso = solicitudes.filter((solicitud) => ['en_proceso', 'devuelta_evaluador', 'aprobada_evaluador'].includes(solicitud.estado)).length;
+  const pendientesAnalista = solicitudes.filter((solicitud) => solicitud.estado === 'pendiente_analista').length;
+  const pendientesJefatura = solicitudes.filter((solicitud) => solicitud.estado === 'pendiente_jefatura').length;
+  const finalizadas = solicitudes.filter((solicitud) => ['finalizada', 'seleccionado', 'rechazado', 'rechazada_analista'].includes(solicitud.estado)).length;
 
   return (
     <>
@@ -76,10 +82,12 @@ export default function EvaluadorMisSolicitudes() {
         titulo="Mis solicitudes"
         descripcion={`Solicitudes de evaluación asignadas a ${usuario?.nombre ?? 'tu usuario'}.`}
         acciones={
-          <button type="button" className="btn btn-soft btn-sm" onClick={() => setRecarga((valor) => valor + 1)}>
-            <i className="bi bi-arrow-clockwise me-1" aria-hidden="true" />
-            Actualizar
-          </button>
+          <>
+            <button type="button" className="btn btn-soft btn-sm" onClick={() => setRecarga((valor) => valor + 1)}>
+              <i className="bi bi-arrow-clockwise me-1" aria-hidden="true" />
+              Actualizar
+            </button>
+          </>
         }
       />
 
@@ -124,7 +132,10 @@ export default function EvaluadorMisSolicitudes() {
               { clave: 'todas', nombre: 'Todas', total: solicitudes.length },
               { clave: 'pendiente', nombre: 'Pendiente', total: pendientes },
               { clave: 'en_proceso', nombre: 'En proceso', total: enProceso },
-              { clave: 'finalizada', nombre: 'Finalizada', total: finalizadas },
+              { clave: 'pendiente_analista', nombre: 'Revision Analista', total: pendientesAnalista },
+              { clave: 'aprobada_evaluador', nombre: 'Aprobadas por Analista', total: solicitudes.filter((solicitud) => solicitud.estado === 'aprobada_evaluador').length },
+              { clave: 'pendiente_jefatura', nombre: 'Decision Jefatura', total: pendientesJefatura },
+              { clave: 'finalizadas', nombre: 'Cerradas', total: finalizadas },
             ].map((item) => (
               <button
                 key={item.clave}
@@ -143,7 +154,7 @@ export default function EvaluadorMisSolicitudes() {
                 <i className="bi bi-inbox fs-1 text-muted-aqua d-block mb-3" aria-hidden="true" />
                 <p className="fw-semibold mb-1">No hay solicitudes en este estado</p>
                 <p className="text-muted-aqua small mb-0">
-                  Cambia el filtro o espera a que el Analista de reclutamiento asigne nuevas evaluaciones.
+                  Cambia el filtro o espera nuevas asignaciones del Analista de Reclutamiento.
                 </p>
               </div>
             </div>
@@ -225,7 +236,9 @@ export default function EvaluadorMisSolicitudes() {
                           className={`btn btn-sm flex-grow-1 ${solicitud.estado === 'finalizada' ? 'btn-soft' : 'btn-aqua'}`}
                         >
                           <i className="bi bi-clipboard2-check me-1" aria-hidden="true" />
-                          {solicitud.estado === 'finalizada' ? 'Ver evaluación' : 'Evaluar solicitud'}
+                          {!['pendiente', 'en_proceso', 'devuelta_evaluador'].includes(solicitud.estado)
+                            ? 'Ver evaluación'
+                            : 'Evaluar solicitud'}
                         </Link>
                         <button
                           type="button"

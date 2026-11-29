@@ -3,8 +3,8 @@
 /**
  * evaluadores.php
  * POST /backend/api/solicitudes/evaluadores.php
- * Lista los usuarios activos con rol Evaluador para asignarlos a una
- * solicitud de evaluacion.
+ * Lista los usuarios activos con rol Evaluador para que el Analista asigne
+ * una solicitud.
  */
 
 declare(strict_types=1);

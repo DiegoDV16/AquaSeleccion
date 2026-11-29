@@ -19,6 +19,7 @@ import AnalistaSolicitudDetalle from '../pages/analista/AnalistaSolicitudDetalle
 
 import EvaluadorMisSolicitudes from '../pages/evaluador/EvaluadorMisSolicitudes.jsx';
 import EvaluadorEvaluar from '../pages/evaluador/EvaluadorEvaluar.jsx';
+import JefaturaResoluciones from '../pages/jefatura/JefaturaResoluciones.jsx';
 
 import SinPermisos from '../pages/SinPermisos.jsx';
 import NotFound from '../pages/NotFound.jsx';
@@ -90,7 +91,7 @@ export default function AppRouter() {
           path="/analista"
           element={
             <RutaProtegida rolesPermitidos={PERMISOS.ANALISTA}>
-              <Navigate to="/analista/candidatos" replace />
+              <Navigate to="/analista/solicitudes" replace />
             </RutaProtegida>
           }
         />
@@ -149,6 +150,15 @@ export default function AppRouter() {
           element={
             <RutaProtegida rolesPermitidos={PERMISOS.EVALUADOR}>
               <EvaluadorEvaluar />
+            </RutaProtegida>
+          }
+        />
+
+        <Route
+          path="/jefatura/resoluciones"
+          element={
+            <RutaProtegida rolesPermitidos={PERMISOS.JEFATURA}>
+              <JefaturaResoluciones />
             </RutaProtegida>
           }
         />

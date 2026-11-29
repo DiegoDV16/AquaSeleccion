@@ -16,6 +16,21 @@ export function crearSolicitud(datos) {
   return peticionFormulario('backend/api/solicitudes/crear.php', datos);
 }
 
+/** POST actualizar.php -> actualiza la asignación de una solicitud pendiente. */
+export function actualizarSolicitud(datos) {
+  return peticionFormulario('backend/api/solicitudes/actualizar.php', datos);
+}
+
+/** POST eliminar.php -> elimina solicitudes no enviadas por el Evaluador. */
+export function eliminarSolicitud(idSolicitud) {
+  return peticionFormulario('backend/api/solicitudes/eliminar.php', { idSolicitud });
+}
+
+/** POST candidatos_disponibles.php -> candidatos sin solicitud activa para el Analista. */
+export function listarCandidatosDisponibles() {
+  return peticionFormulario('backend/api/solicitudes/candidatos_disponibles.php');
+}
+
 /** POST detalle.php -> una solicitud con su candidato y evaluacion. */
 export function obtenerSolicitud(idSolicitud) {
   return peticionFormulario('backend/api/solicitudes/detalle.php', { idSolicitud });
@@ -44,4 +59,24 @@ export function obtenerMiSolicitud(idSolicitud) {
 /** POST evaluaciones/guardar.php -> borrador o finalizacion de una evaluacion. */
 export function guardarEvaluacion(datos) {
   return peticionFormulario('backend/api/evaluaciones/guardar.php', datos);
+}
+
+/** Compatibilidad: envía a Jefatura solicitudes antiguas aprobadas por el Analista. */
+export function enviarSolicitudAJefatura(idSolicitud) {
+  return peticionFormulario('backend/api/evaluaciones/enviar_jefatura.php', { idSolicitud });
+}
+
+/** POST listar.php -> solicitudes pendientes de decisión de Jefatura. */
+export function listarSolicitudesJefatura() {
+  return peticionFormulario('backend/api/jefatura/listar.php');
+}
+
+/** POST decidir.php -> registra la seleccion final de Jefatura. */
+export function decidirSolicitudJefatura(datos) {
+  return peticionFormulario('backend/api/jefatura/decidir.php', datos);
+}
+
+/** POST revisar_analista.php -> guarda la revision de la entrevista y su estado. */
+export function revisarSolicitudAnalista(datos) {
+  return peticionFormulario('backend/api/solicitudes/revisar_analista.php', datos);
 }

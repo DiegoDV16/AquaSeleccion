@@ -30,6 +30,7 @@ try {
             ORDER BY CASE s.estadoSolicitudEvaluacion
                         WHEN 'pendiente' THEN 1
                         WHEN 'en_proceso' THEN 2
+                        WHEN 'aprobada_evaluador' THEN 3
                         ELSE 3
                      END,
                      s.fechaAsignacion DESC,

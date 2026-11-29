@@ -43,7 +43,7 @@ export const MENU_POR_ROL = {
     {
       titulo: 'Supervision',
       items: [
-        { to: '/admin/dashboard', label: 'Panel de resoluciones', icono: 'bar-chart-line' },
+        { to: '/jefatura/resoluciones', label: 'Decisiones pendientes', icono: 'person-vote' },
         { to: '/admin/usuarios', label: 'Usuarios', icono: 'people' },
         { to: '/admin/historial', label: 'Historial y auditoria', icono: 'clock-history' },
       ],
@@ -60,11 +60,12 @@ export const MENU_POR_ROL = {
 export function contadoresMenu(idUsuario) {
   return {
     [`${CLAVE_ROLES.ANALISTA}/analista/solicitudes`]: SOLICITUDES.filter(
-      (solicitud) => solicitud.estado === 'pendiente',
+      (solicitud) => ['pendiente', 'pendiente_analista'].includes(solicitud.estado),
     ).length,
     [`${CLAVE_ROLES.EVALUADOR}/evaluador/mis-solicitudes`]: idUsuario
       ? SOLICITUDES.filter(
-          (solicitud) => solicitud.evaluador_id === Number(idUsuario) && solicitud.estado === 'pendiente',
+          (solicitud) => solicitud.evaluador_id === Number(idUsuario)
+            && ['pendiente', 'en_proceso', 'devuelta_evaluador', 'aprobada_evaluador'].includes(solicitud.estado),
         ).length
       : 0,
   };

@@ -3,9 +3,7 @@
 /**
  * guardar.php
  * POST /backend/api/evaluaciones/guardar.php
- * Guarda el borrador o finaliza la evaluacion de una solicitud asignada al
- * evaluador autenticado. Actualiza la evaluacion y el estado de la solicitud
- * dentro de una misma transaccion.
+ * Guarda el borrador o envia una evaluacion con transcripcion a Jefatura.
  */
 
 declare(strict_types=1);
@@ -28,6 +26,10 @@ $resultado = trim((string) ($_POST['resultado'] ?? ''));
 $observaciones = trim((string) ($_POST['observaciones'] ?? ''));
 $cargoActual = trim((string) ($_POST['cargoActual'] ?? ''));
 $comentarioEntrevista = trim((string) ($_POST['comentarioEntrevista'] ?? ''));
+$hablanteEntrada = $_POST['hablante'] ?? null;
+$transcripcionEntrada = $_POST['transcripcion'] ?? null;
+$hablante = is_string($hablanteEntrada) ? trim($hablanteEntrada) : '';
+$transcripcion = is_string($transcripcionEntrada) ? trim($transcripcionEntrada) : '';
 $resultadosValidos = ['apto', 'no_apto', 'con_observaciones'];
 
 if ($idSolicitud === false || $idSolicitud < 1) {
@@ -57,6 +59,14 @@ if (mb_strlen($comentarioEntrevista, 'UTF-8') > 250) {
 if ($accion === 'finalizar') {
     if (!in_array($resultado, $resultadosValidos, true)) {
         responder(['ok' => false, 'mensaje' => 'Selecciona el resultado de la evaluacion.'], 400);
+    }
+
+    if ($hablante === '' || mb_strlen($hablante, 'UTF-8') > 40) {
+        responder(['ok' => false, 'mensaje' => 'Selecciona el hablante que corresponde al postulante.'], 400);
+    }
+
+    if (mb_strlen($transcripcion, 'UTF-8') < 30 || mb_strlen($transcripcion, 'UTF-8') > 80000) {
+        responder(['ok' => false, 'mensaje' => 'La transcripcion debe tener entre 30 y 80.000 caracteres.'], 400);
     }
 
     if (mb_strlen($observaciones, 'UTF-8') < 20) {
@@ -91,12 +101,45 @@ try {
         responder(['ok' => false, 'mensaje' => 'La solicitud no existe o no esta asignada a tu usuario.'], 404);
     }
 
-    if ($estadoActual === 'finalizada') {
+    if (!in_array($estadoActual, ['pendiente', 'en_proceso', 'devuelta_evaluador'], true)) {
         $pdo->rollBack();
-        responder(['ok' => false, 'mensaje' => 'La solicitud ya esta finalizada y no se puede modificar.'], 409);
+        responder(['ok' => false, 'mensaje' => 'La solicitud ya fue enviada a revision y no se puede modificar.'], 409);
     }
 
-    $nuevoEstado = $accion === 'finalizar' ? 'finalizada' : 'en_proceso';
+    if ($accion === 'finalizar') {
+        $entrevista = $pdo->prepare(
+            'SELECT 1
+               FROM entrevista_solicitud
+              WHERE idSolicitudEvaluacion = :idSolicitud
+                AND consentimiento = 1
+                AND segmentos IS NOT NULL
+              LIMIT 1
+              FOR UPDATE'
+        );
+        $entrevista->execute([':idSolicitud' => $idSolicitud]);
+        if (!$entrevista->fetchColumn()) {
+            $pdo->rollBack();
+            responder(['ok' => false, 'mensaje' => 'Sube primero el audio consentido y transcribelo antes de enviar la evaluacion.'], 409);
+        }
+
+        $guardarTranscripcion = $pdo->prepare(
+            'UPDATE entrevista_solicitud
+                SET hablantePostulante = :hablante,
+                    transcripcion = :transcripcion,
+                    analisisJson = NULL,
+                    preguntasSugeridas = NULL
+              WHERE idSolicitudEvaluacion = :idSolicitud
+                AND consentimiento = 1
+                AND segmentos IS NOT NULL'
+        );
+        $guardarTranscripcion->execute([
+            ':hablante' => $hablante,
+            ':transcripcion' => $transcripcion,
+            ':idSolicitud' => $idSolicitud,
+        ]);
+    }
+
+    $nuevoEstado = $accion === 'finalizar' ? 'pendiente_jefatura' : 'en_proceso';
     $estadoEvaluacion = $resultado !== '' ? $resultado : 'en_proceso';
     $observacionGuardar = $observaciones !== '' ? $observaciones : null;
     $cargoActualGuardar = $cargoActual !== '' ? $cargoActual : null;
@@ -167,8 +210,8 @@ try {
     ];
 
     if ($accion === 'finalizar') {
-        $accionHistorial = 'Evaluación finalizada';
-        $detalleHistorial = 'Resultado: ' . ($resultadoEtiquetas[$resultado] ?? $resultado) . '.';
+        $accionHistorial = 'Evaluación enviada directamente a Jefatura';
+        $detalleHistorial = 'Resultado del Evaluador: ' . ($resultadoEtiquetas[$resultado] ?? $resultado) . '.';
         if ($observaciones !== '') {
             $detalleHistorial .= ' Observaciones: ' . $observaciones;
         }
@@ -198,7 +241,7 @@ try {
     responder([
         'ok' => true,
         'mensaje' => $accion === 'finalizar'
-            ? 'Evaluacion finalizada correctamente.'
+            ? 'Evaluacion enviada directamente a Jefatura.'
             : 'Borrador guardado correctamente.',
         'idEvaluacion' => $idEvaluacion,
         'estado' => $nuevoEstado,

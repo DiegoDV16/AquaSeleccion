@@ -18,7 +18,18 @@ require_once __DIR__ . '/../../helpers/mapeos.php';
 requerirPost();
 requerirRoles(['analista']);
 
-$estadosValidos = ['pendiente', 'en_proceso', 'finalizada'];
+$estadosValidos = [
+    'pendiente',
+    'en_proceso',
+    'pendiente_analista',
+    'devuelta_evaluador',
+    'aprobada_evaluador',
+    'rechazada_analista',
+    'pendiente_jefatura',
+    'seleccionado',
+    'rechazado',
+    'finalizada',
+];
 $prioridadesValidas = ['baja', 'normal', 'alta'];
 
 $estado = trim((string) ($_POST['estado'] ?? ''));

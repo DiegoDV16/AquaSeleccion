@@ -3,10 +3,7 @@
 /**
  * crear.php
  * POST /backend/api/solicitudes/crear.php
- * Crea una solicitud de evaluacion y asigna un evaluador responsable.
- * Una solicitud nueva queda en estado `pendiente` hasta que el evaluador
- * inicie el proceso. Se evita duplicar solicitudes activas para el mismo
- * candidato.
+ * El Analista crea una solicitud y la asigna a un Evaluador activo.
  */
 
 declare(strict_types=1);
@@ -20,6 +17,7 @@ $sesion = requerirRoles(['analista']);
 
 $idCandidato = filter_var($_POST['idCandidato'] ?? null, FILTER_VALIDATE_INT);
 $idEvaluador = filter_var($_POST['idEvaluador'] ?? null, FILTER_VALIDATE_INT);
+$idAnalista = (int) ($sesion['id'] ?? 0);
 $prioridad = trim((string) ($_POST['prioridad'] ?? 'normal'));
 $observaciones = trim((string) ($_POST['observaciones'] ?? ''));
 
@@ -28,7 +26,11 @@ if ($idCandidato === false || $idCandidato < 1) {
 }
 
 if ($idEvaluador === false || $idEvaluador < 1) {
-    responder(['ok' => false, 'mensaje' => 'Selecciona el evaluador responsable.'], 400);
+    responder(['ok' => false, 'mensaje' => 'Selecciona un evaluador responsable.'], 400);
+}
+
+if ($idAnalista < 1) {
+    responder(['ok' => false, 'mensaje' => 'No se pudo identificar al Analista autenticado.'], 401);
 }
 
 if ($prioridad === '') {
@@ -80,7 +82,9 @@ try {
         "SELECT idSolicitudEvaluacion
            FROM solicitudevaluacion
           WHERE idCandidato = :idCandidato
-            AND estadoSolicitudEvaluacion IN ('pendiente', 'en_proceso')
+            AND estadoSolicitudEvaluacion IN (
+                'pendiente', 'en_proceso', 'devuelta_evaluador', 'pendiente_analista', 'aprobada_evaluador', 'pendiente_jefatura'
+            )
           LIMIT 1
           FOR UPDATE"
     );
@@ -127,7 +131,7 @@ try {
         'detalle' => 'Cargo: ' . $candidatoFila['cargo']
             . ' · Evaluador: ' . $evaluadorNombre
             . ' · Prioridad: ' . $prioridad . '.',
-        'idUsuario' => (int) ($sesion['id'] ?? 0),
+        'idUsuario' => $idAnalista,
         'estado' => 'pendiente',
     ]);
 

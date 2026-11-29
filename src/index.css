@@ -713,6 +713,80 @@ body {
   background: #fff;
 }
 
+.evaluador-sugerencias {
+  overflow: hidden;
+  border: 1px solid var(--aqua-border);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.evaluador-sugerencias-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.9rem 1.1rem;
+  border: 0;
+  background: #fff;
+  color: var(--aqua-primary-dark);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.evaluador-sugerencias-toggle:hover,
+.evaluador-sugerencias-toggle:focus-visible {
+  background-color: var(--aqua-primary);
+  color: #fff;
+}
+
+.evaluador-sugerencias-toggle:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -5px;
+}
+
+.evaluador-sugerencias-chevron {
+  margin-left: 1rem;
+  transition: transform 0.25s ease;
+}
+
+.evaluador-sugerencias-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.evaluador-sugerencias-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.3s ease, opacity 0.2s ease;
+}
+
+.evaluador-sugerencias-panel.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.evaluador-sugerencias-panel-inner {
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 1.1rem;
+  transition: padding 0.3s ease;
+}
+
+.evaluador-sugerencias-panel.is-open .evaluador-sugerencias-panel-inner {
+  padding: 0.9rem 1.1rem 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .evaluador-sugerencias-toggle,
+  .evaluador-sugerencias-chevron,
+  .evaluador-sugerencias-panel,
+  .evaluador-sugerencias-panel-inner {
+    transition: none;
+  }
+}
+
 .evaluador-form-section-head {
   display: flex;
   align-items: flex-start;

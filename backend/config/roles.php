@@ -17,7 +17,7 @@ const ROLES_SISTEMA = [
     2 => [
         'clave' => 'analista',
         'nombre' => 'Analista de Reclutamiento',
-        'rutaInicio' => '/analista/candidatos',
+        'rutaInicio' => '/analista/solicitudes',
     ],
     3 => [
         'clave' => 'evaluador',
@@ -27,7 +27,7 @@ const ROLES_SISTEMA = [
     5 => [
         'clave' => 'jefatura',
         'nombre' => 'Jefatura',
-        'rutaInicio' => '/admin/dashboard',
+        'rutaInicio' => '/jefatura/resoluciones',
     ],
 ];
 

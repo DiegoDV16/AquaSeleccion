@@ -6,10 +6,13 @@ import PageHeader from '../../components/ui/PageHeader.jsx';
 import EstadoBadge from '../../components/ui/EstadoBadge.jsx';
 import FichaPostulante from '../../components/ui/FichaPostulante.jsx';
 import VisorCvModal from '../../components/ui/VisorCvModal.jsx';
+import AsistenteEntrevista from '../../components/evaluaciones/AsistenteEntrevista.jsx';
+import { PREGUNTAS_ENTREVISTA } from '../../components/evaluaciones/preguntasEntrevista.js';
+import InvitacionMeet from '../../components/evaluaciones/InvitacionMeet.jsx';
 import { useAuth } from '../../context/AuthContext.js';
 import { formatearFecha } from '../../mock/solicitudes.js';
 import { descargarCv } from '../../services/candidatosApi.js';
-import { guardarEvaluacion, obtenerMiSolicitud } from '../../services/solicitudesApi.js';
+import { enviarSolicitudAJefatura, guardarEvaluacion, obtenerMiSolicitud } from '../../services/solicitudesApi.js';
 
 const RESULTADOS = [
   { clave: 'apto', nombre: 'Apto' },
@@ -59,10 +62,17 @@ export default function EvaluadorEvaluar() {
   const [guardando, setGuardando] = useState(false);
   const [confirmacion, setConfirmacion] = useState(null);
   const [cvVisible, setCvVisible] = useState(false);
+  const [transcripcionPreparada, setTranscripcionPreparada] = useState(null);
+  const [sugerenciasAbiertas, setSugerenciasAbiertas] = useState(false);
+  const transcripcionLista = Boolean(
+    transcripcionPreparada?.hablante
+    && transcripcionPreparada.transcripcion?.trim().length >= 30,
+  );
 
   const cargarSolicitud = useCallback(async () => {
     setCargando(true);
     setError('');
+    setTranscripcionPreparada(null);
 
     const datos = await obtenerMiSolicitud(id);
 
@@ -88,7 +98,20 @@ export default function EvaluadorEvaluar() {
     cargarSolicitud();
   }, [cargarSolicitud, recarga]);
 
-  const soloLectura = solicitud?.estado === 'finalizada';
+  useEffect(() => {
+    setSugerenciasAbiertas(false);
+  }, [id]);
+
+  const soloLectura = [
+    'finalizada',
+    'pendiente_analista',
+    'aprobada_evaluador',
+    'pendiente_jefatura',
+    'seleccionado',
+    'rechazado',
+    'rechazada_analista',
+  ].includes(solicitud?.estado);
+  const aprobadaPorAnalista = solicitud?.estado === 'aprobada_evaluador';
   const codigo = codigoSolicitud(id);
 
   const resultadoNombre = useMemo(
@@ -111,6 +134,10 @@ export default function EvaluadorEvaluar() {
     }
 
     if (finalizar) {
+      if (!transcripcionLista) {
+        nuevosErrores.observaciones = 'Transcribe el audio, selecciona la voz del postulante y revisa el texto antes de enviarlo.';
+      }
+
       if (!formulario.resultado) {
         nuevosErrores.resultado = 'Selecciona el resultado de la evaluacion.';
       }
@@ -130,7 +157,12 @@ export default function EvaluadorEvaluar() {
 
     const finalizar = accion === 'finalizar';
 
-    if (!validar(finalizar)) return;
+    if (!validar(finalizar)) {
+      if (finalizar && !transcripcionLista) {
+        setErrorAccion('Transcribe el audio, selecciona la voz del postulante y revisa el texto antes de enviarlo.');
+      }
+      return;
+    }
 
     setGuardando(true);
     setErrorAccion('');
@@ -142,6 +174,10 @@ export default function EvaluadorEvaluar() {
       observaciones: formulario.observaciones,
       cargoActual: formulario.cargoActual,
       comentarioEntrevista: formulario.comentarioEntrevista,
+      ...(finalizar ? {
+        hablante: transcripcionPreparada.hablante,
+        transcripcion: transcripcionPreparada.transcripcion,
+      } : {}),
     });
 
     setGuardando(false);
@@ -170,6 +206,22 @@ export default function EvaluadorEvaluar() {
     }));
 
     setConfirmacion({ accion, estado: datos.estado, resultado: datos.resultado });
+  }
+
+  async function enviarAJefatura() {
+    if (guardando || !aprobadaPorAnalista) return;
+    setGuardando(true);
+    setErrorAccion('');
+    const respuesta = await enviarSolicitudAJefatura(id);
+    setGuardando(false);
+
+    if (!respuesta?.ok) {
+      setErrorAccion(respuesta?.mensaje ?? 'No se pudo enviar la solicitud a Jefatura.');
+      return;
+    }
+
+    setSolicitud((actual) => ({ ...actual, estado: respuesta.estado }));
+    setConfirmacion({ accion: 'enviar_jefatura', estado: respuesta.estado });
   }
 
   async function descargarCurriculum() {
@@ -282,7 +334,11 @@ export default function EvaluadorEvaluar() {
                   <div className="alert alert-info d-flex align-items-center gap-2" role="alert">
                     <i className="bi bi-lock" aria-hidden="true" />
                     <span className="small">
-                      La solicitud está finalizada. La evaluación queda en modo solo lectura.
+                      {aprobadaPorAnalista
+                        ? 'Esta solicitud antigua fue aprobada por el Analista y puede remitirse a Jefatura.'
+                        : solicitud.estado === 'pendiente_jefatura'
+                          ? 'La evaluación fue enviada directamente a Jefatura. Los cambios quedan bloqueados.'
+                          : 'La evaluación fue enviada a revisión. Los cambios quedan bloqueados.'}
                     </span>
                   </div>
                 )}
@@ -358,6 +414,13 @@ export default function EvaluadorEvaluar() {
                     >
                       <option value="pendiente">Pendiente</option>
                       <option value="en_proceso">En proceso</option>
+                      <option value="pendiente_analista">Revision de Analista</option>
+                      <option value="devuelta_evaluador">Devuelta al Evaluador</option>
+                      <option value="aprobada_evaluador">Aprobada por Analista</option>
+                      <option value="pendiente_jefatura">Pendiente de Jefatura</option>
+                      <option value="seleccionado">Aceptado por Jefatura</option>
+                      <option value="rechazado">Rechazado por Jefatura</option>
+                      <option value="rechazada_analista">No continua</option>
                       <option value="finalizada">Finalizada</option>
                     </select>
                   </div>
@@ -450,16 +513,67 @@ export default function EvaluadorEvaluar() {
                   </div>
                 </div>
                 </section>
+
+                <section className="evaluador-sugerencias mt-3">
+                  <button
+                    type="button"
+                    className="evaluador-sugerencias-toggle"
+                    aria-expanded={sugerenciasAbiertas}
+                    aria-controls={`evaluador-sugerencias-panel-${id}`}
+                    onClick={() => setSugerenciasAbiertas((abiertas) => !abiertas)}
+                  >
+                    <span className="d-flex align-items-center gap-2">
+                      <i className="bi bi-lightbulb" aria-hidden="true" />
+                      Sugerencias
+                    </span>
+                    <i
+                      className={`bi bi-chevron-down evaluador-sugerencias-chevron ${sugerenciasAbiertas ? 'is-open' : ''}`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  <div
+                    id={`evaluador-sugerencias-panel-${id}`}
+                    className={`evaluador-sugerencias-panel ${sugerenciasAbiertas ? 'is-open' : ''}`}
+                    aria-hidden={!sugerenciasAbiertas}
+                  >
+                    <div className="evaluador-sugerencias-panel-inner">
+                    <ol className="small mb-2">
+                      {PREGUNTAS_ENTREVISTA.map((pregunta) => <li key={pregunta.id}>{pregunta.texto}</li>)}
+                    </ol>
+                    <p className="form-text mb-0">
+                      Procura incluir evidencia de al menos 5 de las 7 preguntas antes de enviar la evaluacion a Jefatura.
+                    </p>
+                    </div>
+                  </div>
+                </section>
+
+                <InvitacionMeet
+                  idSolicitud={id}
+                  correoPostulante={candidato?.correo}
+                  deshabilitado={soloLectura}
+                />
               </div>
 
               <div className="card-footer evaluacion-acciones-bar d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
                 <p className="text-muted-aqua small mb-0">
                   <i className="bi bi-info-circle me-1" aria-hidden="true" />
                   {soloLectura
-                    ? 'La evaluación está cerrada y no admite cambios.'
+                    ? aprobadaPorAnalista
+                      ? 'Esta solicitud antigua fue aprobada por el Analista y puede remitirse a Jefatura.'
+                      : 'La evaluación se envió directamente a Jefatura y no admite cambios.'
                     : 'Puedes guardar un borrador y continuar después.'}
                 </p>
                 <div className="d-flex flex-column flex-sm-row flex-wrap gap-2">
+                  {aprobadaPorAnalista && (
+                    <button
+                      type="button"
+                      className="btn btn-success btn-sm px-3 text-nowrap"
+                      onClick={enviarAJefatura}
+                      disabled={guardando}
+                    >
+                      {guardando ? 'Enviando...' : 'Enviar solicitud a Jefatura'}
+                    </button>
+                  )}
                   {!soloLectura && (
                     <>
                       <button type="submit" className="btn btn-aqua btn-sm px-3 text-nowrap" disabled={guardando}>
@@ -471,7 +585,7 @@ export default function EvaluadorEvaluar() {
                         ) : (
                           <>
                             <i className="bi bi-check2-circle me-1" aria-hidden="true" />
-                            Finalizar evaluación
+                            Enviar a Jefatura
                           </>
                         )}
                       </button>
@@ -493,24 +607,34 @@ export default function EvaluadorEvaluar() {
         </div>
       </div>
 
+      <AsistenteEntrevista
+        idSolicitud={id}
+        deshabilitado={soloLectura}
+        onTranscripcionPreparada={setTranscripcionPreparada}
+      />
+
       <VisorCvModal candidato={candidato} visible={cvVisible} onCerrar={() => setCvVisible(false)} />
 
       {confirmacion && (
         <ConfirmacionModal
           visible
-          titulo={confirmacion.accion === 'finalizar' ? 'Evaluación finalizada' : 'Borrador guardado'}
-          acciones={
+          titulo={
             confirmacion.accion === 'finalizar'
-              ? [
-                  {
-                    etiqueta: 'Volver a mis solicitudes',
-                    variante: 'btn-aqua',
-                    onClick: () => {
-                      setConfirmacion(null);
-                      navegar('/evaluador/mis-solicitudes');
-                    },
+              ? 'Solicitud enviada a Jefatura'
+              : confirmacion.accion === 'enviar_jefatura'
+                ? 'Solicitud enviada a Jefatura'
+                : 'Borrador guardado'
+          }
+          acciones={
+            confirmacion.accion !== 'borrador'
+              ? [{
+                  etiqueta: 'Volver a mis solicitudes',
+                  variante: 'btn-aqua',
+                  onClick: () => {
+                    setConfirmacion(null);
+                    navegar('/evaluador/mis-solicitudes');
                   },
-                ]
+                }]
               : [
                   {
                     etiqueta: 'Seguir editando',
@@ -528,7 +652,13 @@ export default function EvaluadorEvaluar() {
           }
         >
           La solicitud <strong>{codigo}</strong> quedó en estado{' '}
-          <strong>{confirmacion.estado === 'finalizada' ? 'Finalizada' : 'En proceso'}</strong>
+          <strong>
+            {confirmacion.estado === 'pendiente_jefatura'
+              ? 'Pendiente de decision de Jefatura'
+              : confirmacion.estado === 'pendiente_analista'
+                ? 'Pendiente de revision del Analista (solicitud antigua)'
+                : 'En proceso'}
+          </strong>
           {confirmacion.accion === 'finalizar' && (
             <>
               {' '}

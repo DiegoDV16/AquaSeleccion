@@ -11,8 +11,8 @@ describe('contadoresMenu', () => {
     expect(contadoresMenu(4)[claveAnalista]).toBe(5);
   });
 
-  it('cuenta solo las pendientes del evaluador indicado', () => {
-    expect(contadoresMenu(7)[claveEvaluador]).toBe(1);
+  it('cuenta las solicitudes activas del evaluador indicado', () => {
+    expect(contadoresMenu(7)[claveEvaluador]).toBe(3);
     expect(contadoresMenu(8)[claveEvaluador]).toBe(2);
   });
 

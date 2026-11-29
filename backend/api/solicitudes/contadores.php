@@ -33,15 +33,12 @@ try {
 
     if ($rol === 'evaluador') {
         $consulta = $pdo->prepare(
-            'SELECT COUNT(*)
+            "SELECT COUNT(*)
                FROM solicitudevaluacion
               WHERE idUsuario = :idUsuario
-                AND estadoSolicitudEvaluacion = :estado'
+                AND estadoSolicitudEvaluacion IN ('pendiente', 'en_proceso', 'devuelta_evaluador', 'aprobada_evaluador')"
         );
-        $consulta->execute([
-            ':idUsuario' => $idUsuario,
-            ':estado' => 'pendiente',
-        ]);
+        $consulta->execute([':idUsuario' => $idUsuario]);
         $contadores['misSolicitudes'] = (int) $consulta->fetchColumn();
     }
 

@@ -27,10 +27,10 @@ export const ROLES = [
     clave: CLAVE_ROLES.ANALISTA,
     id: 2,
     nombre: 'Analista de Reclutamiento',
-    descripcion: 'Revisa candidatos registrados y crea solicitudes de evaluacion psicologica.',
+    descripcion: 'Revisa entrevistas transcritas y evalua solicitudes de seleccion.',
     icono: 'people',
     color: 'primary',
-    rutaInicio: '/analista/candidatos',
+    rutaInicio: '/analista/solicitudes',
   },
   {
     clave: CLAVE_ROLES.EVALUADOR,
@@ -54,10 +54,10 @@ export const ROLES = [
     clave: CLAVE_ROLES.JEFATURA,
     id: 5,
     nombre: 'Jefatura',
-    descripcion: 'Perfil de supervision con acceso de solo lectura a indicadores, usuarios e historial.',
+    descripcion: 'Decide aceptar o rechazar postulantes aprobados por el Analista.',
     icono: 'bar-chart-line',
     color: 'info',
-    rutaInicio: '/admin/dashboard',
+    rutaInicio: '/jefatura/resoluciones',
   },
 ];
 
@@ -71,4 +71,5 @@ export const PERMISOS_POR_MODULO = {
   ADMINISTRACION: [CLAVE_ROLES.ADMINISTRADOR, CLAVE_ROLES.JEFATURA],
   ANALISTA: [CLAVE_ROLES.ANALISTA],
   EVALUADOR: [CLAVE_ROLES.EVALUADOR],
+  JEFATURA: [CLAVE_ROLES.JEFATURA],
 };

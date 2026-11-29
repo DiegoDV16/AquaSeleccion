@@ -6,9 +6,14 @@ import EstadoBadge from '../../components/ui/EstadoBadge.jsx';
 import ResultadoBadge from '../../components/ui/ResultadoBadge.jsx';
 import FichaPostulante from '../../components/ui/FichaPostulante.jsx';
 import VisorCvModal from '../../components/ui/VisorCvModal.jsx';
+import RevisionEntrevistaAnalista from '../../components/evaluaciones/RevisionEntrevistaAnalista.jsx';
 import { formatearFecha } from '../../mock/solicitudes.js';
 import { descargarCv } from '../../services/candidatosApi.js';
-import { obtenerSolicitud } from '../../services/solicitudesApi.js';
+import {
+  actualizarSolicitud,
+  listarEvaluadores,
+  obtenerSolicitud,
+} from '../../services/solicitudesApi.js';
 
 const PRIORIDAD = {
   alta: { nombre: 'Alta', clase: 'badge-estado-noapto' },
@@ -18,8 +23,8 @@ const PRIORIDAD = {
 
 /**
  * AnalistaSolicitudDetalle
- * Vista de solo lectura de una solicitud: candidato, asignacion, estado y
- * evaluacion registrada por el profesional responsable.
+ * Muestra los datos de la solicitud y permite editar su asignacion mientras
+ * el Evaluador no haya enviado su evaluacion.
  */
 export default function AnalistaSolicitudDetalle() {
   const { id } = useParams();
@@ -29,6 +34,15 @@ export default function AnalistaSolicitudDetalle() {
   const [recarga, setRecarga] = useState(0);
   const [cvVisible, setCvVisible] = useState(false);
   const [errorAccion, setErrorAccion] = useState('');
+  const [mensajeAccion, setMensajeAccion] = useState('');
+  const [evaluadores, setEvaluadores] = useState([]);
+  const [cargandoEvaluadores, setCargandoEvaluadores] = useState(true);
+  const [guardandoAsignacion, setGuardandoAsignacion] = useState(false);
+  const [asignacion, setAsignacion] = useState({
+    idEvaluador: '',
+    prioridad: 'normal',
+    observaciones: '',
+  });
 
   useEffect(() => {
     let vigente = true;
@@ -44,6 +58,11 @@ export default function AnalistaSolicitudDetalle() {
         setSolicitud(null);
       } else {
         setSolicitud(datos.solicitud);
+        setAsignacion({
+          idEvaluador: String(datos.solicitud.evaluador?.id ?? ''),
+          prioridad: datos.solicitud.prioridad ?? 'normal',
+          observaciones: datos.solicitud.observaciones ?? '',
+        });
       }
 
       setCargando(false);
@@ -53,6 +72,23 @@ export default function AnalistaSolicitudDetalle() {
       vigente = false;
     };
   }, [id, recarga]);
+
+  useEffect(() => {
+    let vigente = true;
+    listarEvaluadores().then((respuesta) => {
+      if (!vigente) return;
+      if (!respuesta?.ok) {
+        setErrorAccion(respuesta?.mensaje ?? 'No se pudo cargar la lista de Evaluadores activos.');
+      } else {
+        setEvaluadores(respuesta.evaluadores ?? []);
+      }
+      setCargandoEvaluadores(false);
+    });
+
+    return () => {
+      vigente = false;
+    };
+  }, []);
 
   const codigo = `SOL-${String(id).padStart(4, '0')}`;
 
@@ -74,6 +110,47 @@ export default function AnalistaSolicitudDetalle() {
     enlace.click();
     enlace.remove();
     URL.revokeObjectURL(objetoUrl);
+  }
+
+  async function guardarAsignacion(evento) {
+    evento.preventDefault();
+    if (guardandoAsignacion || !['pendiente', 'en_proceso'].includes(solicitud?.estado)) return;
+
+    const evaluador = evaluadores.find((item) => String(item.id) === asignacion.idEvaluador);
+    if (!evaluador) {
+      setErrorAccion('Selecciona un Evaluador activo.');
+      setMensajeAccion('');
+      return;
+    }
+
+    setGuardandoAsignacion(true);
+    setErrorAccion('');
+    setMensajeAccion('');
+    const respuesta = await actualizarSolicitud({
+      idSolicitud: id,
+      idEvaluador: Number(asignacion.idEvaluador),
+      prioridad: asignacion.prioridad,
+      observaciones: asignacion.observaciones.trim(),
+    });
+    setGuardandoAsignacion(false);
+
+    if (!respuesta?.ok) {
+      setErrorAccion(respuesta?.mensaje ?? 'No se pudo actualizar la solicitud.');
+      return;
+    }
+
+    setSolicitud((actual) => ({
+      ...actual,
+      prioridad: respuesta.prioridad,
+      observaciones: respuesta.observaciones,
+      fechaAsignacion: respuesta.fechaAsignacion ?? actual.fechaAsignacion,
+      evaluador: {
+        id: respuesta.idEvaluador,
+        nombre: respuesta.nombreEvaluador,
+        correo: respuesta.correoEvaluador,
+      },
+    }));
+    setMensajeAccion(`Solicitud actualizada. Evaluador asignado: ${respuesta.nombreEvaluador}.`);
   }
 
   if (cargando) {
@@ -117,6 +194,7 @@ export default function AnalistaSolicitudDetalle() {
   const candidato = solicitud.candidato;
   const evaluacion = solicitud.evaluacion;
   const prioridad = PRIORIDAD[solicitud.prioridad] ?? PRIORIDAD.normal;
+  const puedeEditarAsignacion = ['pendiente', 'en_proceso'].includes(solicitud.estado);
 
   return (
     <>
@@ -147,6 +225,7 @@ export default function AnalistaSolicitudDetalle() {
           />
         </div>
       )}
+      {mensajeAccion && <div className="alert alert-success" role="status">{mensajeAccion}</div>}
 
       <div className="row g-3">
         <div className="col-lg-4">
@@ -252,6 +331,90 @@ export default function AnalistaSolicitudDetalle() {
             </div>
           </div>
 
+          {puedeEditarAsignacion ? (
+            <form className="aqua-card mt-3 aqua-form" onSubmit={guardarAsignacion}>
+              <div className="card-header">
+                <i className="bi bi-pencil-square me-2" aria-hidden="true" />
+                Editar solicitud y Evaluador asignado
+              </div>
+              <div className="card-body">
+                <div className="row g-3">
+                  <div className="col-md-6">
+                    <label className="form-label" htmlFor="editar-evaluador">Evaluador responsable</label>
+                    <select
+                      className="form-select"
+                      id="editar-evaluador"
+                      value={asignacion.idEvaluador}
+                      onChange={(evento) => {
+                        setAsignacion((actual) => ({ ...actual, idEvaluador: evento.target.value }));
+                        setErrorAccion('');
+                        setMensajeAccion('');
+                      }}
+                      disabled={cargandoEvaluadores || guardandoAsignacion || evaluadores.length === 0}
+                      required
+                    >
+                      <option value="">
+                        {cargandoEvaluadores ? 'Cargando Evaluadores...' : 'Selecciona un Evaluador activo'}
+                      </option>
+                      {evaluadores.map((evaluador) => (
+                        <option key={evaluador.id} value={evaluador.id}>
+                          {evaluador.nombre} - {evaluador.correo}
+                        </option>
+                      ))}
+                    </select>
+                    {evaluadores.length === 0 && !cargandoEvaluadores && (
+                      <div className="form-text text-danger">No hay Evaluadores activos para asignar.</div>
+                    )}
+                  </div>
+                  <div className="col-md-6">
+                    <label className="form-label" htmlFor="editar-prioridad">Prioridad</label>
+                    <select
+                      className="form-select"
+                      id="editar-prioridad"
+                      value={asignacion.prioridad}
+                      onChange={(evento) => {
+                        setAsignacion((actual) => ({ ...actual, prioridad: evento.target.value }));
+                        setMensajeAccion('');
+                      }}
+                      disabled={guardandoAsignacion}
+                    >
+                      <option value="baja">Baja</option>
+                      <option value="normal">Normal</option>
+                      <option value="alta">Alta</option>
+                    </select>
+                  </div>
+                  <div className="col-12">
+                    <label className="form-label" htmlFor="editar-observaciones">Observaciones para el Evaluador</label>
+                    <textarea
+                      className="form-control"
+                      id="editar-observaciones"
+                      rows={3}
+                      maxLength={250}
+                      value={asignacion.observaciones}
+                      onChange={(evento) => {
+                        setAsignacion((actual) => ({ ...actual, observaciones: evento.target.value }));
+                        setMensajeAccion('');
+                      }}
+                      disabled={guardandoAsignacion}
+                    />
+                    <div className="form-text">{asignacion.observaciones.length}/250 caracteres.</div>
+                  </div>
+                </div>
+                <button
+                  type="submit"
+                  className="btn btn-aqua mt-3"
+                  disabled={guardandoAsignacion || cargandoEvaluadores || evaluadores.length === 0}
+                >
+                  {guardandoAsignacion ? 'Guardando...' : 'Guardar cambios de asignación'}
+                </button>
+              </div>
+            </form>
+          ) : (
+            <div className="alert alert-info mt-3 mb-0" role="note">
+              La asignación puede editarse hasta que el Evaluador envíe su evaluación. Después del envío, esta solicitud queda bloqueada para proteger la evaluación realizada.
+            </div>
+          )}
+
           <div className="aqua-card mt-3">
             <div className="card-header">
               <i className="bi bi-clipboard2-pulse me-2" aria-hidden="true" />
@@ -291,6 +454,14 @@ export default function AnalistaSolicitudDetalle() {
                       </p>
                     </section>
                   </div>
+
+                  <RevisionEntrevistaAnalista
+                    idSolicitud={id}
+                    candidato={candidato}
+                    cargo={candidato.cargo}
+                    estado={solicitud.estado}
+                    onActualizada={() => setRecarga((valor) => valor + 1)}
+                  />
                 </div>
               ) : (
                 <div className="detalle-vacio">

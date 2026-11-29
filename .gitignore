@@ -15,4 +15,5 @@ npm-debug.log*
 # Archivos subidos por usuarios (CV): no deben versionarse
 backend/uploads/**
 !backend/uploads/**/
+!backend/uploads/**/.htaccess
 !backend/uploads/**/.gitkeep

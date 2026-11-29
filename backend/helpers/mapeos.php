@@ -25,7 +25,13 @@ function normalizarCandidato(array $fila): array
     $resultado = $fila['resultadoEvaluacion'] ?? null;
     $estado = 'pendiente';
 
-    if ($estadoSolicitud === 'en_proceso') {
+    if (in_array($estadoSolicitud, ['pendiente_analista', 'devuelta_evaluador', 'aprobada_evaluador', 'pendiente_jefatura'], true)) {
+        $estado = 'en_proceso';
+    } elseif ($estadoSolicitud === 'seleccionado') {
+        $estado = 'apto';
+    } elseif (in_array($estadoSolicitud, ['rechazado', 'rechazada_analista'], true)) {
+        $estado = 'no_apto';
+    } elseif ($estadoSolicitud === 'en_proceso') {
         $estado = 'en_proceso';
     } elseif ($estadoSolicitud === 'finalizada') {
         $estado = in_array($resultado, ['apto', 'no_apto', 'con_observaciones'], true)
@@ -53,7 +59,11 @@ function normalizarCandidato(array $fila): array
         'idSolicitudReciente' => isset($fila['idSolicitudReciente']) && $fila['idSolicitudReciente'] !== null
             ? (int) $fila['idSolicitudReciente']
             : null,
-        'tieneSolicitudActiva' => in_array($estadoSolicitud, ['pendiente', 'en_proceso'], true),
+        'tieneSolicitudActiva' => in_array(
+            $estadoSolicitud,
+            ['pendiente', 'en_proceso', 'pendiente_analista', 'devuelta_evaluador', 'aprobada_evaluador', 'pendiente_jefatura'],
+            true
+        ),
     ];
 }
 
@@ -103,7 +113,7 @@ function normalizarSolicitud(array $fila): array
     if (!empty($fila['idEvaluacion'])) {
         $evaluacion = [
             'id' => (int) $fila['idEvaluacion'],
-            'resultado' => ($fila['estado'] ?? '') === 'finalizada' && !empty($fila['resultadoEvaluacion'])
+            'resultado' => in_array($fila['resultadoEvaluacion'] ?? '', ['apto', 'no_apto', 'con_observaciones'], true)
                 ? (string) $fila['resultadoEvaluacion']
                 : null,
             'fechaEvaluacion' => $fila['fechaEvaluacion'] ?? null,

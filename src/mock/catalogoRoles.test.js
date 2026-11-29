@@ -43,11 +43,13 @@ describe('PERMISOS_POR_MODULO', () => {
       ADMINISTRACION: '/admin',
       ANALISTA: '/analista',
       EVALUADOR: '/evaluador',
+      JEFATURA: '/jefatura',
     };
 
     for (const [modulo, claves] of Object.entries(PERMISOS_POR_MODULO)) {
       for (const clave of claves) {
-        expect(obtenerRol(clave).rutaInicio.startsWith(prefijoPorModulo[modulo])).toBe(true);
+        const prefijo = clave === CLAVE_ROLES.JEFATURA ? '/jefatura' : prefijoPorModulo[modulo];
+        expect(obtenerRol(clave).rutaInicio.startsWith(prefijo)).toBe(true);
       }
     }
   });

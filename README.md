@@ -27,19 +27,22 @@ El proyecto es un monolito con frontend SPA en React y backend PHP sobre MySQL. 
 - Historial y trazabilidad de solicitudes.
 
 ### Módulo Jefatura
+- Bandeja de evaluaciones remitidas directamente por el Evaluador para aceptar o rechazar definitivamente.
 - Panel de resoluciones con indicadores globales y evaluaciones finalizadas por evaluador.
 - Consulta de usuarios del sistema en modo solo lectura.
 - Historial y auditoría con filtros y exportación CSV, sin permisos de modificación.
 
 ### Módulo Analista de Reclutamiento
-- Registro de postulaciones internas con CV opcional y edición de candidatos, con listado, detalle y previsualización/descarga del CV.
-- Creación, listado, filtros y detalle de solicitudes de evaluación.
-- Asignación de un evaluador responsable y de la prioridad del proceso.
+- Creación y edición de solicitudes antes del envío de la evaluación, con asignación o cambio del Evaluador responsable y eliminación de duplicados.
+- Acceso a transcripciones y análisis opcional de CV/entrevista con IA, sin bloquear la decisión de Jefatura.
+- Listado, filtros y detalle de solicitudes, candidatos y CV.
 
 ### Módulo Profesional Evaluador
-- Bandeja con las solicitudes asignadas al evaluador autenticado.
+- Bandeja de solicitudes asignadas y evaluación de postulantes.
 - Formulario de evaluación psicolaboral: fecha, resultado, estado y observaciones.
-- Guardado de borrador o finalización de la evaluación.
+- Enlace de Google Meet enviado al postulante desde la cuenta Gmail profesional vinculada mediante OAuth.
+- Carga de audio/video consentido, transcripción con Gemini y selección manual de la voz del postulante.
+- La transcripción final se guarda junto con la evaluación al enviarla directamente a Jefatura, sin una etapa de aprobación del Analista.
 
 ### Autenticación
 - Login institucional por correo y contrasena.
@@ -69,6 +72,8 @@ El proyecto es un monolito con frontend SPA en React y backend PHP sobre MySQL. 
 | React Router DOM | `^6.28.0` | `6.30.6` |
 | Bootstrap | `^5.3.3` | `5.3.8` |
 | Bootstrap Icons | `^1.11.3` | `1.13.1` |
+| `docx` | `^9.16.2` | `9.16.2` |
+| `mammoth` | `^1.13.0` | `1.13.0` |
 | Vite | `^8.3.5` | `8.3.5` |
 | `@vitejs/plugin-react` | `^6.1.2` | `6.1.2` |
 | ESLint | `^9.15.0` | `9.39.5` |
@@ -94,12 +99,12 @@ AquaSeleccion/
 │   ├── api/
 │   │   ├── auth/           login.php, logout.php, session.php
 │   │   ├── candidatos/     listar.php, crear.php, actualizar.php, cv.php, descargar_cv.php
-│   │   ├── evaluaciones/   listar.php, detalle.php, guardar.php
+│   │   ├── evaluaciones/   listar.php, detalle.php, guardar.php, transcribir_entrevista.php, analizar_entrevista.php
 │   │   ├── historial/      listar.php
 │   │   ├── solicitudes/    listar.php, crear.php, detalle.php, evaluadores.php
 │   │   └── usuarios/       listar.php, c_usuario.php, u_usuario.php, d_usuario.php
 │   ├── config/             conexión, sesión, roles, catálogos y controlador de candidato
-│   ├── helpers/            respuesta JSON, permisos, mapeos y validaciones
+│   ├── helpers/            respuesta JSON, permisos, mapeos, validaciones y cliente Gemini
 │   ├── sql/                ajustes de esquema del MVP
 │   └── uploads/cv/         currículums almacenados
 ├── docs/                   documentación y estrategia de ramas
@@ -132,47 +137,59 @@ npm install
 
 1. Crear la base de datos `aquaseleccion` en MySQL.
 2. Crear las tablas utilizadas por el backend: `rol`, `usuario`, `familiacargo`, `cargo`, `candidato`, `solicitudevaluacion` y `evaluacion`.
-3. Aplicar el ajuste de esquema del módulo Analista (prioridad y fecha de asignación):
+3. Si la base fue creada con el esquema legado que usa `idEstado` en `solicitudevaluacion` y `evaluacion`, aplicar primero la compatibilidad:
+
+```bash
+mysql -u root aquaseleccion < backend/sql/2026-11-28_compatibilidad_esquema_legacy.sql
+```
+
+4. Aplicar el ajuste de esquema del módulo Analista (prioridad y fecha de asignación):
 
 ```bash
 mysql -u root aquaseleccion < backend/sql/2026-11-01_analista.sql
 ```
 
-4. Aplicar las migraciones del módulo Evaluador:
+5. Aplicar las migraciones del módulo Evaluador:
 
 ```bash
 mysql -u root aquaseleccion < backend/sql/migracion_evaluacion.sql
 mysql -u root aquaseleccion < backend/sql/migracion_evaluacion_bateria.sql
 ```
 
-5. Crear y poblar la tabla de historial:
+6. Crear y poblar la tabla de historial:
 
 ```bash
 mysql -u root aquaseleccion < backend/sql/migracion_historial.sql
 mysql -u root aquaseleccion < backend/sql/migracion_historial_cargo.sql
 ```
 
-6. Crear el rol Jefatura:
+7. Crear el rol Jefatura:
 
 ```bash
 mysql -u root aquaseleccion < backend/sql/migracion_jefatura.sql
 ```
 
-7. Crear las tablas y protecciones de seguridad:
+8. Crear las tablas y protecciones de seguridad:
 
 ```bash
 mysql -u root aquaseleccion < backend/sql/migracion_seguridad.sql
 ```
 
-8. Copiar la plantilla de conexión:
+9. Crear las tablas del flujo de entrevista, revisión del Analista, decisiones de Jefatura y cuentas Google:
+
+```bash
+mysql -u root aquaseleccion < backend/sql/2026-11-28_flujo_entrevista.sql
+```
+
+10. Copiar la plantilla de conexión:
 
 ```bash
 cp backend/config/conexion.example.php backend/config/conexion.php
 ```
 
-9. Ajustar las credenciales en `backend/config/conexion.php` si es necesario.
-10. Verificar que Apache sirva el proyecto en `http://localhost/AquaSeleccion`.
-11. Iniciar el frontend:
+11. Ajustar las credenciales en `backend/config/conexion.php` si es necesario.
+12. Verificar que Apache sirva el proyecto en `http://localhost/AquaSeleccion`.
+13. Iniciar el frontend:
 
 ```bash
 npm run dev
@@ -182,6 +199,26 @@ npm run dev
 - Postulación pública: `http://localhost:5173/postular`
 - Login: `http://localhost:5173/login`
 - Backend: `http://localhost/AquaSeleccion/backend`
+
+### Configuración opcional de IA para entrevistas
+
+- Define `GEMINI_API_KEY` como variable de entorno disponible para Apache; opcionalmente define `GEMINI_MODEL` (por defecto `gemini-3.5-flash-lite`) y reinicia Apache. La clave nunca se configura en React ni se versiona.
+- Para admitir grabaciones de hasta 250 MB, configura el `php.ini` usado por Apache con `upload_max_filesize=250M`, `post_max_size=260M`, `max_input_time` y `max_execution_time` adecuados; luego reinicia Apache. La carga falla con un mensaje explícito si los límites PHP son inferiores.
+- El Evaluador confirma el consentimiento, carga audio/video y selecciona manualmente cuál hablante es el postulante. La transcripción queda guardada para el Analista. Gemini Files API procesa archivos grandes y el archivo temporal del proveedor se elimina al completar la transcripción.
+- El Analista puede analizar CV, cargo, criterios y transcripción con IA después del envío. Este análisis es complementario y no bloquea la decisión de Jefatura. La puntuación es orientativa; la decisión final corresponde a Jefatura.
+- PDF y DOCX se procesan desde el CV asignado; los archivos `.doc` requieren pegar su texto manualmente. El informe DOCX se descarga localmente.
+- No se crea una reunión automáticamente: el Evaluador pega el enlace de Google Meet que generó y lo envía por Gmail OAuth. Se solicita solo `gmail.send`, `openid` y `email`; la cuenta Google debe coincidir con el correo profesional del usuario.
+- Para conectar Gmail, habilita Gmail API en Google Cloud, configura la pantalla OAuth y crea un cliente OAuth de tipo aplicación web. Registra como URI de redirección `http://localhost/AquaSeleccion/backend/api/integraciones/google/callback.php`. Copia `backend/config/google_oauth.example.php` como `backend/config/google_oauth.local.php`, completa el Client ID, Client Secret y URI, y genera una clave de cifrado Base64 de 32 bytes con `php -r "echo base64_encode(random_bytes(32));"`. El archivo local coincide con `*.local` en `.gitignore`; nunca lo subas al repositorio.
+- Google puede exigir usuarios de prueba, verificación OAuth o aprobación administrativa de Workspace. No compartas secretos OAuth en el chat. Antes de usar datos reales o desplegar, revisa las condiciones de tratamiento, retención y residencia de datos con la organización.
+
+### Cómo revisar el flujo en local
+
+1. Inicia Apache y MySQL, confirma `backend/config/conexion.php` y aplica las migraciones en el orden indicado arriba. Haz un respaldo antes de cambiar una base con datos.
+2. Inicia el frontend con `npm run dev` e inicia sesión con usuarios activos de la base de datos que tengan los roles Evaluador, Analista y Jefatura. No se incluyen contraseñas de prueba en el repositorio.
+3. En `/analista/solicitudes`, pulsa **Nueva solicitud**, selecciona candidato y Evaluador, y envía la asignación. Para modificar o eliminar una solicitud existente, usa las acciones de la lista mientras el Evaluador aún no haya enviado su evaluación.
+4. En `/evaluador/mis-solicitudes`, abre la solicitud asignada, conecta Gmail si enviarás una invitación, pega el enlace de Meet y carga la grabación con consentimiento. Al terminar la evaluación, envíala directamente a Jefatura.
+5. El Analista puede revisar la transcripción y generar un análisis IA complementario, pero la solicitud ya está disponible para Jefatura y no espera aprobación del Analista. El informe DOCX se descarga desde el detalle del Analista.
+6. En `/jefatura/resoluciones`, revisa la evaluación, la transcripción y la grabación; luego acepta o rechaza al candidato. Los estados se ven en las bandejas y el historial.
 
 ### Scripts disponibles
 
@@ -193,7 +230,7 @@ npm run dev
 | `npm run lint` | Análisis estático con ESLint |
 | `npm test -- --run` | Ejecuta la suite completa de Vitest |
 
-> La suite actual contiene **17 archivos y 77 pruebas**, todas aprobadas. Cubre layout, autenticación, permisos por rol, filtros, historial, formularios de postulación, creación de solicitudes, evaluación y lectura de usuarios. No se mide cobertura formal ni se cubren todos los formularios CRUD.
+> La suite actual contiene **29 archivos y 93 pruebas**, todas aprobadas. Cubre layout, autenticación, permisos por rol, filtros, historial, formularios de postulación, creación de solicitudes, evaluación y lectura de usuarios, además del asistente de entrevista y el DOCX. No se mide cobertura formal ni se cubren todos los formularios CRUD.
 
 ---
 
@@ -204,14 +241,18 @@ npm run dev
 | ID | Rol | Acceso |
 | --- | --- | --- |
 | 1 | Administrador | `/admin/dashboard`, candidatos, usuarios e historial |
-| 2 | Analista de Reclutamiento | Candidatos, solicitudes y creación de solicitudes |
-| 3 | Profesional Evaluador | Solo las solicitudes asignadas a su usuario |
+| 2 | Analista de Reclutamiento | Candidatos, transcripciones, revisión y análisis de solicitudes |
+| 3 | Profesional Evaluador | Gestionar las solicitudes asignadas y remitirlas a Jefatura |
 | 4 | Colaborador | Sin acceso a módulos de gestión; puede ser postulante interno |
-| 5 | Jefatura | Solo lectura de indicadores, usuarios e historial |
+| 5 | Jefatura | Resolver solicitudes enviadas directamente por el Evaluador |
 
 Reglas:
 - El rol se obtiene desde la base de datos al iniciar sesión; el usuario no puede elegir módulo.
 - Un usuario con rol sin módulo asignado (por ejemplo, Colaborador) no puede iniciar sesión en la plataforma.
+- Solo el Analista crea solicitudes y asigna cada una a un Evaluador activo.
+- Mientras una solicitud siga en estado `pendiente` o `en_proceso` y el Evaluador no haya enviado su evaluación, el Analista puede editar prioridad, observaciones y Evaluador asignado, o eliminar físicamente una solicitud duplicada. Tras el envío, la solicitud queda bloqueada para proteger la evaluación realizada.
+- El Evaluador realiza la entrevista y la evaluación, y la envía directamente a Jefatura. El Analista puede generar un análisis complementario, pero no aprueba ni bloquea este flujo.
+- Jefatura decide aceptar o rechazar definitivamente al candidato.
 - Las rutas del frontend están protegidas por rol y los endpoints de lectura validan la sesión; las mutaciones de usuarios siguen reservadas al Administrador.
 - Cada usuario tiene un rol único y un estado `activo` o `inactivo`.
 
@@ -286,7 +327,13 @@ Reglas:
 - Estados posibles:
   - `pendiente`: creada y asignada, aún no iniciada.
   - `en_proceso`: evaluación en curso.
-  - `finalizada`: proceso cerrado.
+  - `pendiente_analista`: estado legado para solicitudes en revisión del flujo anterior.
+  - `devuelta_evaluador`: estado legado en que el Analista solicitó cambios o antecedentes.
+  - `aprobada_evaluador`: estado legado aprobado por el Analista y pendiente de envío a Jefatura.
+  - `rechazada_analista`: el Analista determina que no continúa.
+  - `pendiente_jefatura`: el Evaluador remitió directamente la solicitud y falta la decisión final.
+  - `seleccionado` / `rechazado`: decisión final de Jefatura.
+  - `finalizada`: estado legado de evaluaciones cerradas.
 - Resultados posibles, solo al finalizar:
   - `apto`
   - `no_apto`
@@ -294,18 +341,21 @@ Reglas:
 - Prioridades: `baja`, `normal`, `alta`.
 - La solicitud se persiste en MySQL: `solicitudevaluacion.idUsuario` identifica al evaluador asignado, `fechaSolicitud` la creación y `fechaAsignacion` se registra automáticamente con la fecha del sistema.
 - En una postulación interna, `candidato.idUsuario` es el colaborador postulado; `solicitudevaluacion.idUsuario` es el evaluador asignado, que siempre debe tener rol Evaluador y estado activo.
-- El analista que crea la solicitud se obtiene de la sesión PHP; esta entrega no lo persiste en `solicitudevaluacion`.
-- Un candidato no puede tener más de una solicitud en estado `pendiente` o `en_proceso`.
-- Al crear una solicitud desde el módulo Analista, queda en estado `pendiente` hasta que el evaluador inicie el proceso.
+- La solicitud se crea desde el módulo Analista, quien asigna un Evaluador activo. Mientras no se haya enviado la evaluación, puede modificar esa asignación, prioridad y observaciones. La lista de candidatos disponibles excluye postulantes con una solicitud activa.
+- El Analista puede eliminar solicitudes duplicadas solo antes del envío de la evaluación. Se eliminan también el borrador y la entrevista asociados; el historial conserva los movimientos desvinculados de la solicitud.
+- Un candidato no puede tener más de una solicitud activa en estados `pendiente`, `en_proceso`, `devuelta_evaluador`, `pendiente_analista`, `aprobada_evaluador` o `pendiente_jefatura`.
 - Cada solicitud debe tener un candidato y un evaluador responsable; la fecha de asignación se registra automáticamente con la fecha del sistema.
 - El evaluador solo ve las solicitudes cuyo `evaluador_id` coincide con su usuario.
-- Para finalizar una evaluación se exige fecha de evaluación, resultado y observaciones de al menos 20 caracteres.
-- El evaluador guarda un borrador en estado `en_proceso`; al finalizar, la solicitud pasa a `finalizada` y el resultado solo se expone cuando está cerrada.
+- El Evaluador guarda un borrador en estado `en_proceso`; al completar y enviar la evaluación con transcripción, la solicitud pasa directamente a `pendiente_jefatura`.
+- El Analista puede contrastar CV, cargo y transcripción con IA de forma opcional. El análisis y su puntaje son orientativos, y no forman parte de una aprobación intermedia.
+- Jefatura registra la decisión final como `seleccionado` o `rechazado`.
 - El módulo Evaluador usa endpoints propios en `backend/api/evaluaciones/`; el listado y el detalle filtran siempre por el evaluador de la sesión.
 - La evaluación admite antecedentes de entrevista opcionales: cargo actual o de referencia y comentario del evaluador. No son una batería de tests psicométricos.
-- Las observaciones se limitan a 250 caracteres; `estadoEvaluacion` se amplió a `VARCHAR(20)` para almacenar `con_observaciones`.
-- Una solicitud finalizada queda en modo solo lectura; para editarla debe cambiarse el estado del proceso.
-- La trazabilidad se guarda en `historialsolicitudes` y se consulta desde el módulo Administrador.
+- La carga de audio/video exige consentimiento y selección manual de la voz del postulante. Gemini transcribe; la grabación se almacena fuera del acceso web y la transcripción queda disponible para el Analista.
+- El análisis con IA usa el cargo, el CV, la transcripción y los criterios laborales. El puntaje de 1 a 100 es orientativo y nunca decide automáticamente una contratación o descarte.
+- La integración de Gmail envía el enlace de Meet que proporciona el Evaluador; no crea la reunión. El acceso OAuth se concede individualmente a la cuenta profesional del Evaluador.
+- Las observaciones se limitan a 250 caracteres; `estadoSolicitudEvaluacion` e `historialsolicitudes.estado` soportan los nuevos estados del flujo.
+- Tras enviar directamente a Jefatura, el Evaluador queda en modo solo lectura mientras se espera la decisión final.
 
 ### 5.8 Trazabilidad
 
@@ -313,7 +363,7 @@ Reglas:
 - Tipos de gestión: `externa` e `interna`.
 - Los movimientos guardan el `idCargo` y el nombre del cargo como respaldo histórico, además del candidato y usuario.
 - El historial permite filtrar por tipo, estado, texto (ID de solicitud o candidato) y mes.
-- Los movimientos se registran al crear solicitudes y al iniciar, guardar borrador o finalizar una evaluación.
+- Los movimientos se registran al crear solicitudes, guardar el borrador, enviar a Jefatura, realizar revisiones opcionales y decidir.
 - El botón **Exportar CSV** descarga los movimientos que coinciden con los filtros actuales, con codificación UTF-8 para Excel.
 
 ### 5.9 Catálogos de cargos
@@ -344,10 +394,12 @@ Reglas:
 - Catálogo de familias y cargos desde base de datos.
 - Módulo Analista: registro de postulaciones internas con CV opcional, listado, edición y detalle de candidatos con previsualización y descarga del CV en PDF, DOC y DOCX.
 - Módulo Administrador: listado de candidatos y registro de postulaciones internas con CV opcional mediante modal.
-- Módulo Analista: creación, listado con filtros y detalle de solicitudes de evaluación en `solicitudevaluacion`.
-- Módulo Evaluador: bandeja de solicitudes asignadas, ficha del postulante, CV, borrador y finalización de la evaluación psicolaboral con persistencia en `evaluacion`.
+- Módulo Analista: creación de solicitudes y asignación a profesionales Evaluadores activos.
+- Módulo Evaluador: bandeja asignada, invitación Gmail/Meet, audio/video, transcripción Gemini y envío directo a Jefatura.
+- Módulo Analista: análisis asistido opcional de las entrevistas sin etapa de aprobación intermedia.
+- Módulo Jefatura: bandeja de evaluación, transcripción, grabación y decisión final.
 - Módulo Administrador: dashboard con métricas, solicitudes recientes, actividad y distribuciones calculadas desde MySQL.
-- Módulo Jefatura: panel de resoluciones por evaluador, usuarios e historial en modo solo lectura.
+- Módulo Jefatura: resoluciones finales e historial en modo solo lectura.
 - Historial y trazabilidad de solicitudes en `historialsolicitudes`, con filtros por tipo, estado, texto y mes.
 - Exportación CSV del historial filtrado.
 

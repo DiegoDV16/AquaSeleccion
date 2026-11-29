@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 
 import PageHeader from '../../components/ui/PageHeader.jsx';
 import ConfirmacionModal from '../../components/ui/ConfirmacionModal.jsx';
@@ -562,24 +561,6 @@ export default function AnalistaCandidatos() {
                           >
                             <i className="bi bi-pencil-square" aria-hidden="true" />
                           </button>
-                          {candidato.tieneSolicitudActiva ? (
-                            <button
-                              type="button"
-                              className="btn btn-soft"
-                              disabled
-                              title="El candidato ya tiene una solicitud activa"
-                            >
-                              <i className="bi bi-file-earmark-plus" aria-hidden="true" />
-                            </button>
-                          ) : (
-                            <Link
-                              to={`/analista/nueva-solicitud?candidato=${candidato.id}`}
-                              className="btn btn-soft"
-                              title="Crear solicitud de evaluacion"
-                            >
-                              <i className="bi bi-file-earmark-plus" aria-hidden="true" />
-                            </Link>
-                          )}
                         </div>
                       </td>
                     </tr>
@@ -686,17 +667,8 @@ export default function AnalistaCandidatos() {
                     <i className="bi bi-pencil-square me-1" aria-hidden="true" />
                     Editar
                   </button>
-                  {!detalle.tieneSolicitudActiva && (
-                    <Link
-                      to={`/analista/nueva-solicitud?candidato=${detalle.id}`}
-                      className="btn btn-aqua"
-                      onClick={() => setDetalle(null)}
-                    >
-                      <i className="bi bi-file-earmark-plus me-1" aria-hidden="true" />
-                      Crear solicitud
-                    </Link>
-                  )}
                 </div>
+                <p className="form-text mb-0 mt-2">El Analista crea las solicitudes y puede cambiar el Evaluador hasta que se envíe la evaluación.</p>
               </div>
             </div>
           </div>

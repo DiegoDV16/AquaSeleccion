@@ -30,7 +30,7 @@ describe('EvaluadorMisSolicitudes', () => {
 
     expect(await screen.findByText('Mis solicitudes')).toBeInTheDocument();
     expect(screen.getByText('Pendientes')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Finalizada/i }));
+    await user.click(screen.getByRole('button', { name: /Cerradas/i }));
     expect(screen.getByText(/No hay solicitudes en este estado/i)).toBeInTheDocument();
   });
 });

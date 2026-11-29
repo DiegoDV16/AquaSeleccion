@@ -9,6 +9,13 @@
 export const ESTADOS_SOLICITUD = [
   { clave: 'pendiente', nombre: 'Pendiente', color: 'badge-estado-pendiente', icono: 'hourglass-split' },
   { clave: 'en_proceso', nombre: 'En proceso', color: 'badge-estado-proceso', icono: 'arrow-repeat' },
+  { clave: 'pendiente_analista', nombre: 'Revisión de Analista', color: 'badge-estado-proceso', icono: 'person-check' },
+  { clave: 'devuelta_evaluador', nombre: 'Devuelta al Evaluador', color: 'badge-estado-observaciones', icono: 'reply' },
+  { clave: 'aprobada_evaluador', nombre: 'Aprobada por Analista', color: 'badge-estado-proceso', icono: 'person-check' },
+  { clave: 'rechazada_analista', nombre: 'No continúa', color: 'badge-estado-noapto', icono: 'x-circle' },
+  { clave: 'pendiente_jefatura', nombre: 'Decisión de Jefatura', color: 'badge-estado-proceso', icono: 'person-vote' },
+  { clave: 'seleccionado', nombre: 'Aceptado por Jefatura', color: 'badge-estado-apto', icono: 'check-circle' },
+  { clave: 'rechazado', nombre: 'Rechazado por Jefatura', color: 'badge-estado-noapto', icono: 'x-circle' },
   { clave: 'finalizada', nombre: 'Finalizada', color: 'badge-estado-finalizada', icono: 'check-circle' },
 ];
 

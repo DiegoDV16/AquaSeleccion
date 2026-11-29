@@ -76,7 +76,7 @@ try {
     $params[':apellidoPaterno'] = $apellidoPaterno;
 
     $campos[] = 'apellidoMaterno = :apellidoMaterno';
-    $params[':apellidoMaterno'] = $apellidoMaterno === '' ? null : $apellidoMaterno;
+    $params[':apellidoMaterno'] = $apellidoMaterno;
 
     $campos[] = 'correo = :correo';
     $params[':correo'] = $correo;

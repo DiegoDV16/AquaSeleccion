@@ -91,29 +91,32 @@ Dashboard, postulación interna, usuarios y trazabilidad.
 ### `feature/modulo-analista`
 **Base:** `feature/modulo-administrador`
 
-Gestión de candidatos y creación de solicitudes.
+Gestión de candidatos, creación de solicitudes y asignación de Evaluadores.
 
 - `src/pages/analista/AnalistaCandidatos.jsx`: tabla de candidatos con detalle y CV
 - `src/components/ui/VisorCvModal.jsx`: previsualización estática del PDF
-- `src/pages/analista/AnalistaSolicitudes.jsx`: listado con filtros por estado
-- `src/pages/analista/AnalistaNuevaSolicitud.jsx`: vincular candidato con evaluador
+- `src/pages/analista/AnalistaSolicitudes.jsx`: listado con filtros, creación y eliminación de solicitudes duplicadas antes del envío de la evaluación, conservando el historial
+- `src/pages/analista/AnalistaNuevaSolicitud.jsx`: selecciona candidato y asigna la solicitud a un Evaluador
+- `src/pages/analista/AnalistaSolicitudDetalle.jsx`: permite editar el Evaluador, prioridad y observaciones mientras el Evaluador no haya enviado su evaluación
+- `src/components/evaluaciones/RevisionEntrevistaAnalista.jsx`: análisis asistido opcional de transcripciones, sin aprobación intermedia en el flujo actual
 - `src/mock/solicitudes.js`, `src/mock/candidatos.js`
 
-**Commit sugerido:** `feat(analista): gestión de candidatos y creación de solicitudes de evaluación`
+**Commit sugerido:** `feat(analista): asignar solicitudes y revisar entrevistas`
 
 ---
 
 ### `feature/modulo-evaluador`
 **Base:** `feature/modulo-analista`
 
-Evaluación psicolaboral.
+Evaluación psicolaboral y envío directo de solicitudes a Jefatura.
 
 - `src/pages/evaluador/EvaluadorMisSolicitudes.jsx`: tarjetas de solicitudes asignadas
 - `src/pages/evaluador/EvaluadorEvaluar.jsx`: `/evaluador/evaluar/:id`
-- Formulario: fecha de evaluación, resultado (Apto / No Apto / Con observaciones), estado del proceso y `textarea` de observaciones
-- Botón **"Guardar y Finalizar Evaluación"**
+- `src/components/evaluaciones/AsistenteEntrevista.jsx`: carga consentida de grabación y transcripción
+- Invitación Google Meet por Gmail OAuth; el Evaluador aporta el enlace de reunión
+- El Evaluador envía la evaluación, transcripción y grabación directamente a Jefatura
 
-**Commit sugerido:** `feat(evaluador): módulo de evaluación psicolaboral por solicitud`
+**Commit sugerido:** `feat(evaluador): evaluar y remitir solicitudes a jefatura`
 
 ---
 

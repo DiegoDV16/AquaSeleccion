@@ -44,7 +44,8 @@ describe('Sidebar: items por rol', () => {
     await renderizarSidebar(analista);
 
     expect(screen.getByRole('link', { name: 'Candidatos' })).toHaveAttribute('href', '/analista/candidatos');
-    expect(screen.getByRole('link', { name: 'Nueva solicitud' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Solicitudes' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Nueva solicitud' })).toHaveAttribute('href', '/analista/nueva-solicitud');
     expect(screen.queryByRole('link', { name: 'Dashboard' })).not.toBeInTheDocument();
   });
 

@@ -38,7 +38,7 @@ describe('Navbar', () => {
   it('la marca lleva al modulo de inicio del rol', () => {
     renderizarNavbar();
 
-    expect(screen.getByRole('link', { name: /AquaSeleccion/ })).toHaveAttribute('href', '/analista/candidatos');
+    expect(screen.getByRole('link', { name: /AquaSeleccion/ })).toHaveAttribute('href', '/analista/solicitudes');
   });
 
   it('el menu de usuario esta cerrado al inicio', () => {
@@ -53,7 +53,7 @@ describe('Navbar', () => {
     fireEvent.click(screen.getByRole('button', { name: /Maria Jose Rojas/ }));
 
     expect(screen.getByText('mariajose.rojas@aquachile.cl')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Ir a mi modulo/ })).toHaveAttribute('href', '/analista/candidatos');
+    expect(screen.getByRole('link', { name: /Ir a mi modulo/ })).toHaveAttribute('href', '/analista/solicitudes');
     expect(screen.getByText('Cerrar sesion')).toBeInTheDocument();
   });
 
