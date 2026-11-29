@@ -1,11 +1,13 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import JefaturaResoluciones from './JefaturaResoluciones.jsx';
-import { listarSolicitudesJefatura } from '../../services/solicitudesApi.js';
+import { generarResumenJefatura, listarSolicitudesJefatura } from '../../services/solicitudesApi.js';
 
 vi.mock('../../services/solicitudesApi.js', () => ({
   decidirSolicitudJefatura: vi.fn(),
+  generarResumenJefatura: vi.fn(),
   listarSolicitudesJefatura: vi.fn(),
 }));
 
@@ -42,5 +44,32 @@ describe('JefaturaResoluciones', () => {
       'src',
       'backend/api/evaluaciones/audio.php?idSolicitud=8',
     );
+  });
+
+  it('genera y muestra el resumen ejecutivo de Jefatura', async () => {
+    const user = userEvent.setup();
+    generarResumenJefatura.mockResolvedValue({
+      ok: true,
+      resumen: {
+        sintesis: 'La candidata acredita experiencia en atención al cliente.',
+        evidenciasEntrevista: [{
+          cita: 'Tengo experiencia en atención al cliente.',
+          marcaTiempo: '00:03',
+          competencia: 'Experiencia',
+        }],
+        fortalezas: ['Experiencia declarada'],
+        brechas: [],
+        puntosVerificar: ['Confirmar disponibilidad'],
+        informacionFaltante: [],
+        aviso: 'Resumen generado por IA.',
+      },
+    });
+
+    render(<JefaturaResoluciones />);
+    await screen.findByText('La postulante describe su experiencia laboral reciente.');
+    await user.click(screen.getByRole('button', { name: 'Generar resumen con IA' }));
+
+    expect(await screen.findByText('La candidata acredita experiencia en atención al cliente.')).toBeInTheDocument();
+    expect(generarResumenJefatura).toHaveBeenCalledWith(8);
   });
 });

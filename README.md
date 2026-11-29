@@ -28,6 +28,7 @@ El proyecto es un monolito con frontend SPA en React y backend PHP sobre MySQL. 
 
 ### Módulo Jefatura
 - Bandeja de evaluaciones remitidas directamente por el Evaluador para aceptar o rechazar definitivamente.
+- Resumen ejecutivo generado con IA para ordenar evidencia, brechas y puntos a verificar; no recomienda la decisión.
 - Panel de resoluciones con indicadores globales y evaluaciones finalizadas por evaluador.
 - Consulta de usuarios del sistema en modo solo lectura.
 - Historial y auditoría con filtros y exportación CSV, sin permisos de modificación.
@@ -230,7 +231,7 @@ npm run dev
 | `npm run lint` | Análisis estático con ESLint |
 | `npm test -- --run` | Ejecuta la suite completa de Vitest |
 
-> La suite actual contiene **29 archivos y 93 pruebas**, todas aprobadas. Cubre layout, autenticación, permisos por rol, filtros, historial, formularios de postulación, creación de solicitudes, evaluación y lectura de usuarios, además del asistente de entrevista y el DOCX. No se mide cobertura formal ni se cubren todos los formularios CRUD.
+> La suite actual contiene **31 archivos y 102 pruebas**, todas aprobadas. Cubre layout, autenticación, permisos por rol, filtros, historial, formularios de postulación, creación de solicitudes, evaluación y lectura de usuarios, además del asistente de entrevista, el resumen de Jefatura y el DOCX. No se mide cobertura formal ni se cubren todos los formularios CRUD.
 
 ---
 

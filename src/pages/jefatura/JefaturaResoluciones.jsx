@@ -2,13 +2,66 @@ import { useCallback, useEffect, useState } from 'react';
 
 import PageHeader from '../../components/ui/PageHeader.jsx';
 import { formatearFecha } from '../../mock/solicitudes.js';
-import { decidirSolicitudJefatura, listarSolicitudesJefatura } from '../../services/solicitudesApi.js';
+import {
+  decidirSolicitudJefatura,
+  generarResumenJefatura,
+  listarSolicitudesJefatura,
+} from '../../services/solicitudesApi.js';
+
+function ResumenJefatura({ resumen, generadoEn }) {
+  if (!resumen) return null;
+
+  return (
+    <div className="border rounded-3 p-3 mt-3 bg-white">
+      <h4 className="h6 mb-2">Resumen ejecutivo</h4>
+      <p className="small mb-3">{resumen.sintesis}</p>
+
+      {resumen.evidenciasEntrevista?.length > 0 && (
+        <>
+          <h5 className="h6 small text-uppercase text-muted-aqua">Evidencias de entrevista</h5>
+          <ul className="small mb-3">
+            {resumen.evidenciasEntrevista.map((evidencia, indice) => (
+              <li key={`${evidencia.cita}-${indice}`}>
+                <strong>{evidencia.marcaTiempo || 'Sin marca'}:</strong> “{evidencia.cita}”
+                {evidencia.competencia && <span className="text-muted-aqua"> · {evidencia.competencia}</span>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      <div className="row g-3">
+        {[
+          ['Fortalezas', resumen.fortalezas],
+          ['Brechas', resumen.brechas],
+          ['Puntos a verificar', resumen.puntosVerificar],
+          ['Información faltante', resumen.informacionFaltante],
+        ].map(([titulo, items]) => (
+          items?.length > 0 && (
+            <div className="col-md-6" key={titulo}>
+              <h5 className="h6 small text-uppercase text-muted-aqua">{titulo}</h5>
+              <ul className="small mb-0">
+                {items.map((item, indice) => <li key={`${titulo}-${indice}`}>{item}</li>)}
+              </ul>
+            </div>
+          )
+        ))}
+      </div>
+
+      <p className="form-text mb-0 mt-3">
+        {generadoEn ? `Generado ${formatearFecha(generadoEn)}. ` : ''}
+        {resumen.aviso}
+      </p>
+    </div>
+  );
+}
 
 export default function JefaturaResoluciones() {
   const [solicitudes, setSolicitudes] = useState([]);
   const [observaciones, setObservaciones] = useState({});
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(null);
+  const [generandoResumen, setGenerandoResumen] = useState(null);
   const [error, setError] = useState('');
   const [mensaje, setMensaje] = useState('');
 
@@ -52,6 +105,27 @@ export default function JefaturaResoluciones() {
 
     setSolicitudes((actuales) => actuales.filter((item) => item.id !== solicitud.id));
     setMensaje(`SOL-${String(solicitud.id).padStart(4, '0')}: decision registrada.`);
+  }
+
+  async function generarResumen(solicitud) {
+    setGenerandoResumen(solicitud.id);
+    setError('');
+    setMensaje('');
+
+    const respuesta = await generarResumenJefatura(solicitud.id);
+    setGenerandoResumen(null);
+
+    if (!respuesta?.ok) {
+      setError(respuesta?.mensaje ?? 'No se pudo generar el resumen ejecutivo.');
+      return;
+    }
+
+    setSolicitudes((actuales) => actuales.map((item) => (
+      item.id === solicitud.id
+        ? { ...item, resumenJefatura: respuesta.resumen, resumenGeneradoEn: new Date().toISOString() }
+        : item
+    )));
+    setMensaje(`SOL-${String(solicitud.id).padStart(4, '0')}: resumen ejecutivo generado.`);
   }
 
   return (
@@ -98,9 +172,38 @@ export default function JefaturaResoluciones() {
                   <span>{candidato?.familiaCargo} · {candidato?.cargo}</span>
                 </div>
                 <div className="card-body">
+                  <div className="border rounded-3 p-3 mb-3 bg-light">
+                    <div className="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                      <div>
+                        <h3 className="h6 mb-1">Resumen ejecutivo para Jefatura</h3>
+                        <p className="small text-muted-aqua mb-0">
+                          Ordena la evidencia para tu revisión. No recomienda aceptar ni rechazar.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-aqua btn-sm"
+                        onClick={() => generarResumen(solicitud)}
+                        disabled={generandoResumen === solicitud.id}
+                      >
+                        {generandoResumen === solicitud.id ? 'Generando...' : 'Generar resumen con IA'}
+                      </button>
+                    </div>
+                    {solicitud.resumenJefatura ? (
+                      <ResumenJefatura
+                        resumen={solicitud.resumenJefatura}
+                        generadoEn={solicitud.resumenGeneradoEn}
+                      />
+                    ) : (
+                      <p className="small text-muted-aqua mb-0 mt-3">
+                        Aún no hay un resumen ejecutivo generado para esta solicitud.
+                      </p>
+                    )}
+                  </div>
+
                   <div className="row g-3">
                     <div className="col-md-8">
-                      <h3 className="h6">Resumen de IA (orientativo y opcional)</h3>
+                      <h3 className="h6">Análisis del Analista (opcional)</h3>
                       <p className="small">
                         {analisis?.resumen || 'El Analista aún no genera un análisis complementario; la solicitud ya está disponible para decisión.'}
                       </p>
