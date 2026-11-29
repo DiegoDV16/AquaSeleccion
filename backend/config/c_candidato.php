@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/conexion.php';
 require_once __DIR__ . '/sesion.php';
 require_once __DIR__ . '/../helpers/mailer.php';
+require_once __DIR__ . '/../helpers/drive_cv.php';
 
 /**
  * Responde siempre en JSON para que el formulario publico pueda mostrar el
@@ -165,6 +166,8 @@ if (!move_uploaded_file($archivo['tmp_name'], $destinoCv)) {
 $rutaCv = 'uploads/cv/' . $nombreCv;
 $fechaSolicitud = date('Y-m-d');
 
+$pdo->beginTransaction();
+
 $stmt = $pdo->prepare(
     'INSERT INTO candidato
         (idUsuario, idCargo, nombres, apellidoPaterno, apellidoMaterno, correo, telefono, curriculumCv, fechaSolicitud, observaciones)
@@ -217,6 +220,15 @@ if (!$datosCandidato) {
     throw new RuntimeException('No se pudo recuperar la postulación recién creada.');
 }
 
+subirCvADrive(
+    $destinoCv,
+    nombreSeguroDrive($apellidoPaterno . ' ' . $apellidoMaterno . ' ' . $nombres . ' - ' . $idCandidato),
+    'CV_' . $idCandidato . '.' . $extensionCv,
+    $mimeCv
+);
+
+$pdo->commit();
+
 if ($idUsuario !== null) {
     responder(201, 'Postulación interna registrada correctamente.');
 }
@@ -244,6 +256,10 @@ try {
 responder(201, 'Tu postulación fue enviada correctamente. El equipo de Personas revisará tus antecedentes.');
 } catch (Throwable $e) {
     restore_error_handler();
+
+    if (isset($pdo) && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
 
     if ($destinoCv !== null && is_file($destinoCv) && !@unlink($destinoCv)) {
         error_log('No fue posible eliminar el CV tras fallar el registro: ' . $destinoCv);

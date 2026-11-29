@@ -15,6 +15,7 @@ require_once __DIR__ . '/../../config/conexion.php';
 require_once __DIR__ . '/../../helpers/autorizacion.php';
 require_once __DIR__ . '/../../helpers/historial.php';
 require_once __DIR__ . '/../../helpers/mailer.php';
+require_once __DIR__ . '/../../helpers/calendario.php';
 
 requerirPost();
 $sesion = requerirRoles(['analista']);
@@ -135,6 +136,15 @@ try {
         'estado' => 'pendiente',
     ]);
 
+    $nombreCandidato = trim((string) $candidatoFila['nombres'] . ' ' . (string) $candidatoFila['apellidoPaterno']);
+
+    try {
+        $agenda = agendarEvaluacion($nombreCandidato, (string) $evaluadorFila['correo']);
+    } catch (RuntimeException $e) {
+        $pdo->rollBack();
+        responder(['ok' => false, 'mensaje' => $e->getMessage()], 502);
+    }
+
     $pdo->commit();
 
     try {
@@ -168,6 +178,7 @@ try {
         'ok' => true,
         'mensaje' => 'Solicitud de evaluacion creada correctamente.',
         'idSolicitud' => $idSolicitud,
+        'inicioEvaluacion' => $agenda['inicio'],
     ], 201);
 } catch (PDOException $e) {
     if (isset($pdo) && $pdo->inTransaction()) {
