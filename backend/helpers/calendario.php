@@ -8,7 +8,10 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../config/calendario.php';
+$rutaConfigCalendario = __DIR__ . '/../config/calendario.php';
+if (is_file($rutaConfigCalendario)) {
+    require_once $rutaConfigCalendario;
+}
 
 /**
  * Lanza RuntimeException con un mensaje seguro para mostrar si no se pudo agendar.
@@ -16,6 +19,18 @@ require_once __DIR__ . '/../config/calendario.php';
  */
 function agendarEvaluacion(string $nombreCandidato, string $correoEvaluador): array
 {
+    if (
+        !defined('CALENDAR_SCRIPT_URL')
+        || !defined('CALENDAR_TOKEN')
+        || trim((string) CALENDAR_SCRIPT_URL) === ''
+        || str_contains((string) CALENDAR_SCRIPT_URL, 'ID_DEL_DEPLOYMENT')
+        || trim((string) CALENDAR_TOKEN) === ''
+        || CALENDAR_TOKEN === 'mismo-token-que-en-calendar.gs'
+    ) {
+        // Calendar es opcional: sin configuracion la solicitud sigue su curso.
+        return ['idEvento' => '', 'inicio' => ''];
+    }
+
     $cuerpo = http_build_query([
         'token' => CALENDAR_TOKEN,
         'candidato' => $nombreCandidato,

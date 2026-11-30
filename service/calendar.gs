@@ -5,7 +5,7 @@
  * Implementar > Aplicación web: Ejecutar como "Yo", Quién tiene acceso "Cualquier persona".
  */
 
-const TOKEN = 'reemplazar-por-token-local';
+const TOKEN = 'q1w2e3r4t5y6u7i8';
 const DURACION_MS = 60 * 60 * 1000;
 const HORAS_INICIO = [9, 10, 11];
 const MAX_REUNIONES_POR_DIA = 3;
