@@ -213,9 +213,13 @@ npm run dev
 - Para conectar Gmail, habilita Gmail API en Google Cloud, configura la pantalla OAuth y crea un cliente OAuth de tipo aplicación web. Registra como URI de redirección `http://localhost/AquaSeleccion/backend/api/integraciones/google/callback.php`. Copia `backend/config/google_oauth.example.php` como `backend/config/google_oauth.local.php`, completa el Client ID, Client Secret y URI, y genera una clave de cifrado Base64 de 32 bytes con `php -r "echo base64_encode(random_bytes(32));"`. El archivo local coincide con `*.local` en `.gitignore`; nunca lo subas al repositorio.
 - Google puede exigir usuarios de prueba, verificación OAuth o aprobación administrativa de Workspace. No compartas secretos OAuth en el chat. Antes de usar datos reales o desplegar, revisa las condiciones de tratamiento, retención y residencia de datos con la organización.
 
-### Configuración del correo de resultado
+### Configuración de Resend
 
-El correo se envía desde PHP con Resend cuando Jefatura acepta o rechaza al postulante.
+El correo se envía desde PHP con Resend para:
+
+- Avisar al Analista cuando llega una nueva postulación.
+- Avisar al Evaluador cuando el Analista le asigna una solicitud.
+- Comunicar al postulante la decisión final de Jefatura.
 
 1. Copiar la plantilla:
 
@@ -223,15 +227,21 @@ El correo se envía desde PHP con Resend cuando Jefatura acepta o rechaza al pos
 cp backend/config/resend.example.php backend/config/resend.php
 ```
 
-2. Configurar `api_key`, `from` y, para pruebas, `test_recipient`:
+2. Configurar `api_key`, `from`, `analyst_fallback` y, para pruebas, `test_recipient`:
 
 ```php
-'test_recipient' => 'prueba.drive.ac@gmail.com',
+return [
+    'api_key' => 're_TU_API_KEY',
+    'from' => 'AquaSeleccion <onboarding@resend.dev>',
+    'analyst_fallback' => 'analista@aquachile.cl',
+    'test_recipient' => 'prueba.drive.ac@gmail.com',
+    'app_url' => 'http://localhost:5173',
+];
 ```
 
-3. En producción, dejar `test_recipient` vacío para enviar al correo real del postulante.
+3. En producción, dejar `test_recipient` vacío para enviar a los correos reales.
 
-La plantilla está en `backend/templates/emails/decision_jefatura.php`. Si el correo falla, la decisión igual queda registrada.
+Las plantillas están en `backend/templates/emails/`. Si un correo falla, la postulación, asignación o decisión igual queda registrada.
 
 ### Cómo revisar el flujo en local
 

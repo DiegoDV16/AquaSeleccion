@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/conexion.php';
 require_once __DIR__ . '/sesion.php';
+require_once __DIR__ . '/../helpers/mailer.php';
 require_once __DIR__ . '/../helpers/drive_cv.php';
 
 /**
@@ -112,13 +113,19 @@ if ($idFamiliaCargo === false || $idFamiliaCargo < 1 || $idCargo === false || $i
 
 $pdo = obtenerConexion();
 $consultaCargo = $pdo->prepare(
-    'SELECT 1 FROM cargo WHERE idCargo = :idCargo AND idFamiliaCargo = :idFamiliaCargo'
+    'SELECT c.cargo, fc.familiaCargo AS familia
+       FROM cargo c
+       INNER JOIN familiacargo fc ON fc.idFamiliaCargo = c.idFamiliaCargo
+      WHERE c.idCargo = :idCargo
+        AND c.idFamiliaCargo = :idFamiliaCargo
+      LIMIT 1'
 );
 $consultaCargo->execute([
     'idCargo' => $idCargo,
     'idFamiliaCargo' => $idFamiliaCargo,
 ]);
-if ($consultaCargo->fetchColumn() === false) {
+$cargoInfo = $consultaCargo->fetch();
+if (!$cargoInfo) {
     responder(400, 'El cargo seleccionado no está disponible en esa familia. Vuelve a elegirlo.');
 }
 
@@ -190,6 +197,29 @@ if ($idCandidato === false || $idCandidato === '0' || $idCandidato === '') {
     throw new RuntimeException('La base de datos no devolvió el identificador del candidato.');
 }
 
+$candidatoDb = $pdo->prepare(
+    'SELECT c.nombres,
+            c.apellidoPaterno,
+            c.apellidoMaterno,
+            c.correo,
+            c.telefono,
+            c.observaciones,
+            c.fechaSolicitud,
+            ca.cargo,
+            fc.familiaCargo
+       FROM candidato c
+       INNER JOIN cargo ca ON ca.idCargo = c.idCargo
+       INNER JOIN familiacargo fc ON fc.idFamiliaCargo = ca.idFamiliaCargo
+      WHERE c.idCandidato = :idCandidato
+      LIMIT 1'
+);
+$candidatoDb->execute([':idCandidato' => $idCandidato]);
+$datosCandidato = $candidatoDb->fetch();
+
+if (!$datosCandidato) {
+    throw new RuntimeException('No se pudo recuperar la postulación recién creada.');
+}
+
 subirCvADrive(
     $destinoCv,
     nombreSeguroDrive($apellidoPaterno . ' ' . $apellidoMaterno . ' ' . $nombres . ' - ' . $idCandidato),
@@ -201,6 +231,26 @@ $pdo->commit();
 
 if ($idUsuario !== null) {
     responder(201, 'Postulación interna registrada correctamente.');
+}
+
+try {
+    $fechaCorreo = DateTimeImmutable::createFromFormat('!Y-m-d', (string) $datosCandidato['fechaSolicitud']);
+
+    notificarNuevaPostulacion($pdo, [
+        'idCandidato' => (int) $idCandidato,
+        'nombres' => (string) $datosCandidato['nombres'],
+        'apellidoPaterno' => (string) $datosCandidato['apellidoPaterno'],
+        'apellidoMaterno' => (string) $datosCandidato['apellidoMaterno'],
+        'correo' => (string) $datosCandidato['correo'],
+        'telefono' => (string) $datosCandidato['telefono'],
+        'cargo' => (string) $datosCandidato['cargo'],
+        'familia' => (string) $datosCandidato['familiaCargo'],
+        'fecha' => $fechaCorreo instanceof DateTimeImmutable ? $fechaCorreo->format('d-m-Y') : date('d-m-Y'),
+        'observaciones' => (string) $datosCandidato['observaciones'],
+    ]);
+} catch (Throwable $errorCorreo) {
+    // La postulación ya quedó registrada: un fallo de correo no debe perderla.
+    error_log('No se pudo notificar la postulación al analista: ' . $errorCorreo->getMessage());
 }
 
 responder(201, 'Tu postulación fue enviada correctamente. El equipo de Personas revisará tus antecedentes.');
