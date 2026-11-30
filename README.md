@@ -28,6 +28,8 @@ El proyecto es un monolito con frontend SPA en React y backend PHP sobre MySQL. 
 
 ### Módulo Jefatura
 - Bandeja de evaluaciones remitidas directamente por el Evaluador para aceptar o rechazar definitivamente.
+- Resumen ejecutivo generado con IA para ordenar evidencia, brechas y puntos a verificar; no recomienda la decisión.
+- Correo automático al postulante con el resultado final de aceptación o rechazo.
 - Panel de resoluciones con indicadores globales y evaluaciones finalizadas por evaluador.
 - Consulta de usuarios del sistema en modo solo lectura.
 - Historial y auditoría con filtros y exportación CSV, sin permisos de modificación.
@@ -211,6 +213,36 @@ npm run dev
 - Para conectar Gmail, habilita Gmail API en Google Cloud, configura la pantalla OAuth y crea un cliente OAuth de tipo aplicación web. Registra como URI de redirección `http://localhost/AquaSeleccion/backend/api/integraciones/google/callback.php`. Copia `backend/config/google_oauth.example.php` como `backend/config/google_oauth.local.php`, completa el Client ID, Client Secret y URI, y genera una clave de cifrado Base64 de 32 bytes con `php -r "echo base64_encode(random_bytes(32));"`. `backend/config/google_oauth.local.php` está excluido explícitamente en `.gitignore`; nunca lo subas al repositorio.
 - Google puede exigir usuarios de prueba, verificación OAuth o aprobación administrativa de Workspace. No compartas secretos OAuth en el chat. Antes de usar datos reales o desplegar, revisa las condiciones de tratamiento, retención y residencia de datos con la organización.
 
+### Configuración de Resend
+
+El correo se envía desde PHP con Resend para:
+
+- Avisar al Analista cuando llega una nueva postulación.
+- Avisar al Evaluador cuando el Analista le asigna una solicitud.
+- Comunicar al postulante la decisión final de Jefatura.
+
+1. Copiar la plantilla:
+
+```bash
+cp backend/config/resend.example.php backend/config/resend.php
+```
+
+2. Configurar `api_key`, `from`, `analyst_fallback` y, para pruebas, `test_recipient`:
+
+```php
+return [
+    'api_key' => 're_TU_API_KEY',
+    'from' => 'AquaSeleccion <onboarding@resend.dev>',
+    'analyst_fallback' => 'analista@aquachile.cl',
+    'test_recipient' => 'prueba.drive.ac@gmail.com',
+    'app_url' => 'http://localhost:5173',
+];
+```
+
+3. En producción, dejar `test_recipient` vacío para enviar a los correos reales.
+
+Las plantillas están en `backend/templates/emails/`. Si un correo falla, la postulación, asignación o decisión igual queda registrada.
+
 ### Cómo revisar el flujo en local
 
 1. Inicia Apache y MySQL, confirma `backend/config/conexion.php` y aplica las migraciones en el orden indicado arriba. Haz un respaldo antes de cambiar una base con datos.
@@ -230,7 +262,7 @@ npm run dev
 | `npm run lint` | Análisis estático con ESLint |
 | `npm test -- --run` | Ejecuta la suite completa de Vitest |
 
-> La suite actual contiene **29 archivos y 93 pruebas**, todas aprobadas. Cubre layout, autenticación, permisos por rol, filtros, historial, formularios de postulación, creación de solicitudes, evaluación y lectura de usuarios, además del asistente de entrevista y el DOCX. No se mide cobertura formal ni se cubren todos los formularios CRUD.
+> La suite actual contiene **31 archivos y 103 pruebas**, todas aprobadas. Cubre layout, autenticación, permisos por rol, filtros, historial, formularios de postulación, creación de solicitudes, evaluación y lectura de usuarios, además del asistente de entrevista, el resumen de Jefatura y el DOCX. No se mide cobertura formal ni se cubren todos los formularios CRUD.
 
 ---
 
@@ -284,6 +316,8 @@ Reglas:
 - El archivo se valida por extensión y tipo MIME real.
 - Tamaño máximo de archivo: 5 MB; nombre de archivo máximo: 255 caracteres.
 - El archivo se guarda con un nombre aleatorio en `backend/uploads/cv`.
+- Además de la copia local, el currículum se envía a Google Drive mediante un Web App de Apps Script (`docs/drive/Code.gs`), dentro de una carpeta por postulante (`APELLIDO_PATERNO APELLIDO_MATERNO NOMBRES - ID`). La configuración está en `backend/config/drive.php` (copiar desde `drive.example.php`).
+- Si la subida a Drive falla, no se registra la postulación y se elimina la copia local.
 - Si falla el registro en base de datos, el archivo subido se elimina.
 - La postulación se registra como candidato externo (`idUsuario = NULL`) con fecha de solicitud y número de seguimiento.
 - La autorización de tratamiento de datos es obligatoria, conforme a la Ley N° 19.628.

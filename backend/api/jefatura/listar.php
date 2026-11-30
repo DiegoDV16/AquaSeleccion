@@ -22,6 +22,8 @@ try {
                    et.nombreOriginal,
                    et.tipoMime,
                    et.transcripcion,
+                   et.resumenJefatura,
+                   et.resumenGeneradoEn,
                    ra.preguntasConfirmadas,
                    ra.observaciones AS observacionesAnalista
               FROM (' . sqlSolicitudes() . ') base
@@ -42,6 +44,8 @@ try {
         $solicitud['nombreAudio'] = (string) ($fila['nombreOriginal'] ?? '');
         $solicitud['tipoMime'] = (string) ($fila['tipoMime'] ?? '');
         $solicitud['transcripcion'] = (string) ($fila['transcripcion'] ?? '');
+        $solicitud['resumenJefatura'] = json_decode((string) ($fila['resumenJefatura'] ?? ''), true) ?: null;
+        $solicitud['resumenGeneradoEn'] = (string) ($fila['resumenGeneradoEn'] ?? '');
         $solicitudes[] = $solicitud;
     }
 

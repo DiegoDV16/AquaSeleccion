@@ -76,6 +76,11 @@ export function decidirSolicitudJefatura(datos) {
   return peticionFormulario('backend/api/jefatura/decidir.php', datos);
 }
 
+/** POST resumen.php -> genera el resumen ejecutivo de Jefatura. */
+export function generarResumenJefatura(idSolicitud) {
+  return peticionFormulario('backend/api/jefatura/resumen.php', { idSolicitud });
+}
+
 /** POST revisar_analista.php -> guarda la revision de la entrevista y su estado. */
 export function revisarSolicitudAnalista(datos) {
   return peticionFormulario('backend/api/solicitudes/revisar_analista.php', datos);

@@ -9,6 +9,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../config/conexion.php';
 require_once __DIR__ . '/../../helpers/autorizacion.php';
 require_once __DIR__ . '/../../helpers/historial.php';
+require_once __DIR__ . '/../../helpers/correo_decision.php';
 
 requerirPost();
 $sesion = requerirRoles(['jefatura']);
@@ -32,10 +33,21 @@ try {
     $consulta = $pdo->prepare(
         'SELECT s.idCandidato,
                 s.estadoSolicitudEvaluacion,
+                s.fechaSolicitud,
+                s.fechaAsignacion,
                 c.idCargo,
-                c.idUsuario AS idUsuarioCandidato
+                c.idUsuario AS idUsuarioCandidato,
+                c.nombres,
+                c.apellidoPaterno,
+                c.apellidoMaterno,
+                c.correo,
+                c.telefono,
+                ca.cargo,
+                fc.familiaCargo
            FROM solicitudevaluacion s
            INNER JOIN candidato c ON c.idCandidato = s.idCandidato
+           INNER JOIN cargo ca ON ca.idCargo = c.idCargo
+           INNER JOIN familiacargo fc ON fc.idFamiliaCargo = ca.idFamiliaCargo
           WHERE s.idSolicitudEvaluacion = :idSolicitud
           FOR UPDATE'
     );
@@ -82,6 +94,29 @@ try {
     ]);
 
     $pdo->commit();
+
+    try {
+        $nombreCandidato = trim(implode(' ', array_filter([
+            (string) ($fila['nombres'] ?? ''),
+            (string) ($fila['apellidoPaterno'] ?? ''),
+            (string) ($fila['apellidoMaterno'] ?? ''),
+        ])));
+
+        notificarDecisionJefatura([
+            'idSolicitud' => (int) $idSolicitud,
+            'correo' => (string) ($fila['correo'] ?? ''),
+            'telefono' => (string) ($fila['telefono'] ?? ''),
+            'nombre' => $nombreCandidato,
+            'cargo' => (string) ($fila['cargo'] ?? ''),
+            'familia' => (string) ($fila['familiaCargo'] ?? ''),
+            'fecha' => date('d-m-Y'),
+            'aceptado' => $decision === 'aceptar',
+        ]);
+    } catch (Throwable $errorCorreo) {
+        // La decisión ya quedó registrada: un fallo de correo no la revierte.
+        error_log('No se pudo enviar el correo de decision al postulante: ' . $errorCorreo->getMessage());
+    }
+
     responder(['ok' => true, 'estado' => $estadoFinal]);
 } catch (PDOException $e) {
     if (isset($pdo) && $pdo->inTransaction()) {
