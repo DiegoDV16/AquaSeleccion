@@ -36,9 +36,13 @@ describe('JefaturaResoluciones', () => {
   });
 
   it('muestra la transcripcion y la grabacion recibidas directamente del Evaluador', async () => {
+    const user = userEvent.setup();
     const { container } = render(<JefaturaResoluciones />);
 
-    expect(await screen.findByText('La postulante describe su experiencia laboral reciente.')).toBeInTheDocument();
+    expect(await screen.findByText('Camila Rojas Pérez')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Revisar' }));
+
+    expect(screen.getByText('La postulante describe su experiencia laboral reciente.')).toBeInTheDocument();
     expect(screen.getByText(/Observaciones del Evaluador:/)).toBeInTheDocument();
     expect(container.querySelector('audio')).toHaveAttribute(
       'src',
@@ -46,7 +50,7 @@ describe('JefaturaResoluciones', () => {
     );
   });
 
-  it('genera y muestra el resumen ejecutivo de Jefatura', async () => {
+  it('permite buscar postulantes y genera el resumen ejecutivo', async () => {
     const user = userEvent.setup();
     generarResumenJefatura.mockResolvedValue({
       ok: true,
@@ -66,7 +70,12 @@ describe('JefaturaResoluciones', () => {
     });
 
     render(<JefaturaResoluciones />);
-    await screen.findByText('La postulante describe su experiencia laboral reciente.');
+    await screen.findByText('Camila Rojas Pérez');
+
+    await user.type(screen.getByLabelText('Buscar postulante'), 'camila');
+    expect(screen.getByText('1 coincidencia de 1 postulante.')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Revisar' }));
     await user.click(screen.getByRole('button', { name: 'Generar resumen con IA' }));
 
     expect(await screen.findByText('La candidata acredita experiencia en atención al cliente.')).toBeInTheDocument();

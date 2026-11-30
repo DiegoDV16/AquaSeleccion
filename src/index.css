@@ -2854,3 +2854,123 @@ padding-bottom: 1.25rem;
     grid-template-columns: 1fr;
   }
 }
+
+/* Jefatura: bandeja tabular */
+.jefatura-table-card .card-body {
+  padding: 1.35rem 1.4rem;
+}
+
+.jefatura-toolbar {
+  align-items: flex-end;
+  display: flex;
+  gap: 1.5rem;
+  justify-content: space-between;
+  margin-bottom: 1.2rem;
+}
+
+.jefatura-search {
+  min-width: min(360px, 100%);
+  position: relative;
+}
+
+.jefatura-search > i {
+  color: #718191;
+  left: 0.9rem;
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.jefatura-search .form-control {
+  padding-left: 2.5rem;
+}
+
+.jefatura-table {
+  min-width: 920px;
+}
+
+.jefatura-table thead th {
+  background: #f7fafc;
+  border-bottom: 1px solid #dce7ef;
+  color: #718191;
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 0.8rem 0.85rem;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.jefatura-table tbody td {
+  border-color: #eef3f7;
+  color: #43586b;
+  font-size: 0.84rem;
+  padding: 0.9rem 0.85rem;
+  vertical-align: middle;
+}
+
+.jefatura-table tbody tr:not(.jefatura-detail-row):hover {
+  background: #fbfdfe;
+}
+
+.jefatura-table__secondary {
+  color: #8a9aaa;
+  display: block;
+  font-size: 0.75rem;
+  margin-top: 0.15rem;
+}
+
+.jefatura-row--selected {
+  background: #f2f9fb;
+}
+
+.jefatura-detail-cell {
+  background: #f7fafc;
+  border-bottom: 1px solid #dce7ef !important;
+  padding: 1.25rem 1.35rem !important;
+}
+
+.jefatura-detail__head {
+  align-items: flex-start;
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.jefatura-detail__title {
+  color: #0e3a5d;
+  font-size: 1.02rem;
+  font-weight: 700;
+  margin: 0.2rem 0;
+}
+
+.jefatura-pagination {
+  align-items: center;
+  display: flex;
+  gap: 0.9rem;
+  justify-content: flex-end;
+  margin-top: 1.1rem;
+}
+
+@media (max-width: 991.98px) {
+  .jefatura-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .jefatura-search {
+    min-width: 100%;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .jefatura-detail__head {
+    flex-direction: column;
+  }
+
+  .jefatura-pagination {
+    justify-content: space-between;
+  }
+}
