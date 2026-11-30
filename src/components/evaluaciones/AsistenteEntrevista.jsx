@@ -157,7 +157,7 @@ export default function AsistenteEntrevista({
         {error && <div className="alert alert-danger small" role="alert">{error}</div>}
         {mensaje && <div className="alert alert-info small" role="status">{mensaje}</div>}
 
-        <div className="row g-3 mt-1">
+        <div className="row g-4 mt-3">
           <div className="col-lg-6">
             <section className="asistente-panel h-100" aria-labelledby="paso-consentimiento">
               <div className="asistente-panel__head">
@@ -264,7 +264,7 @@ export default function AsistenteEntrevista({
         </div>
 
         {segmentos.length > 0 && (
-          <section className="asistente-panel mt-3" aria-labelledby="paso-hablante">
+          <section className="asistente-panel mt-4" aria-labelledby="paso-hablante">
             <div className="asistente-panel__head">
               <span className="asistente-step">3</span>
               <div>
@@ -288,7 +288,7 @@ export default function AsistenteEntrevista({
           </section>
         )}
 
-        <section className="asistente-panel mt-3" aria-labelledby="paso-transcripcion">
+        <section className="asistente-panel mt-4" aria-labelledby="paso-transcripcion">
           <div className="asistente-panel__head">
             <span className="asistente-step">4</span>
             <div>
@@ -319,7 +319,7 @@ export default function AsistenteEntrevista({
         </section>
 
         {tieneEntrevista && tipoMime && (
-          <section className="asistente-panel mt-3" aria-labelledby="paso-evidencia">
+          <section className="asistente-panel mt-4" aria-labelledby="paso-evidencia">
             <div className="asistente-panel__head">
               <span className="asistente-step asistente-step--media">
                 <i className="bi bi-play-fill" aria-hidden="true" />
