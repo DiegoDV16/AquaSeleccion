@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERS · AquaSeleccion</title>
+<style>
+:root {
+  --navy: #0e3a5d;
+  --navy-dark: #092a45;
+  --teal: #006973;
+  --ink: #17324d;
+  --muted: #647789;
+  --line: #dce7ef;
+  --soft: #f5f9fc;
+  --paper: #ffffff;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: #edf4f8;
+  color: var(--ink);
+  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+}
+a { color: var(--teal); }
+.hero {
+  background: linear-gradient(135deg, var(--navy-dark), var(--navy) 70%);
+  color: #fff;
+  padding: 42px 24px 36px;
+}
+.hero-inner { max-width: 1120px; margin: 0 auto; }
+.brand {
+  color: #b9dced;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+h1 {
+  font-size: clamp(2rem, 5vw, 3.1rem);
+  line-height: 1.12;
+  margin: 12px 0 10px;
+  letter-spacing: -.03em;
+}
+.hero p { max-width: 720px; color: #d9e9f2; margin: 0; font-size: 1rem; }
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+.pill {
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 999px;
+  color: #e5f3f9;
+  font-size: 12px;
+  padding: 6px 11px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 24px;
+  max-width: 1120px;
+  margin: 24px auto 60px;
+  padding: 0 20px;
+  align-items: start;
+}
+.toc {
+  position: sticky;
+  top: 20px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 8px 24px rgba(14,58,93,.05);
+}
+.toc h2 {
+  color: var(--navy);
+  font-size: 11px;
+  letter-spacing: .12em;
+  margin: 0 0 10px;
+  text-transform: uppercase;
+}
+.toc a {
+  border-left: 2px solid transparent;
+  color: #536b7c;
+  display: block;
+  font-size: 12.5px;
+  padding: 5px 0 5px 10px;
+  text-decoration: none;
+}
+.toc a:hover { border-left-color: var(--teal); color: var(--teal); }
+.toc .toc-level-3 { padding-left: 22px; font-size: 12px; }
+.document {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 12px 36px rgba(14,58,93,.06);
+  padding: 34px 38px;
+  min-width: 0;
+}
+.document > h1:first-child { margin-top: 0; }
+h1, h2, h3 { color: var(--navy); line-height: 1.25; }
+h1 { font-size: 2rem; }
+h2 {
+  border-bottom: 1px solid var(--line);
+  font-size: 1.42rem;
+  margin: 2rem 0 .8rem;
+  padding-bottom: .45rem;
+}
+h3 { color: var(--teal); font-size: 1.04rem; margin: 1.2rem 0 .35rem; }
+p { margin: .55rem 0 .85rem; }
+strong { color: var(--navy); }
+code {
+  background: #edf5f8;
+  border: 1px solid #d7e7ee;
+  border-radius: 4px;
+  color: #0b5563;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: .86em;
+  padding: 1px 5px;
+}
+pre {
+  background: #0b2f4a;
+  border-radius: 10px;
+  color: #e7f4fa;
+  overflow-x: auto;
+  padding: 16px 18px;
+  line-height: 1.55;
+}
+pre code { background: none; border: 0; color: inherit; padding: 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 1.6rem 0; }
+blockquote {
+  background: #f4f9fc;
+  border-left: 4px solid var(--teal);
+  color: #4d6579;
+  margin: 14px 0;
+  padding: 10px 16px;
+}
+ul, ol { margin: .45rem 0 .9rem; padding-left: 1.35rem; }
+li { margin: .18rem 0; }
+.table-wrap { overflow-x: auto; margin: 14px 0 20px; }
+table {
+  border-collapse: collapse;
+  font-size: 13px;
+  min-width: 100%;
+}
+th {
+  background: var(--navy);
+  color: #fff;
+  font-size: 11px;
+  letter-spacing: .04em;
+  padding: 10px 11px;
+  text-align: left;
+  text-transform: uppercase;
+}
+td { border-bottom: 1px solid var(--line); padding: 9px 11px; vertical-align: top; }
+tbody tr:nth-child(even) { background: #f8fbfd; }
+tbody tr:hover { background: #eef7fa; }
+.document > p:first-of-type {
+  color: var(--muted);
+  font-size: 13px;
+}
+footer {
+  color: #718191;
+  font-size: 11px;
+  margin-top: 34px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+.print-button {
+  background: #fff;
+  border: 1px solid rgba(255,255,255,.35);
+  border-radius: 8px;
+  color: var(--navy);
+  cursor: pointer;
+  float: right;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 12px;
+}
+@media (max-width: 880px) {
+  .layout { grid-template-columns: 1fr; }
+  .toc { position: static; }
+  .document { padding: 24px 20px; }
+  .print-button { float: none; margin-top: 18px; }
+}
+@media print {
+  body { background: #fff; font-size: 11pt; }
+  .hero { background: #fff; color: #000; padding: 0 0 18px; }
+  .hero p, .brand, .pill { color: #333; }
+  .hero-meta { display: none; }
+  .layout { display: block; margin: 0; padding: 0; }
+  .toc { display: none; }
+  .document { border: 0; box-shadow: none; padding: 0; }
+  .print-button { display: none; }
+  h2 { break-after: avoid; }
+  table, pre, blockquote { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <div class="brand">AquaChile · Selección de Talento</div>
+    <button class="print-button" type="button" onclick="window.print()">Imprimir / PDF</button>
+    <h1>ERS · AquaSeleccion</h1>
+    <p>Especificación de requisitos del MVP para la gestión de evaluaciones psicolaborales y reclutamiento.</p>
+    <div class="hero-meta">
+      <span class="pill">DSY1104 · Full Stack II</span>
+      <span class="pill">Versión 2.0</span>
+      <span class="pill">Documento de proyecto</span>
+    </div>
+  </div>
+</header>
+<main class="layout">
+  <nav class="toc" aria-label="Índice del documento">
+    <h2>Contenido</h2>
+    <a class="toc-level-2" href="#1-problemática">1. Problemática</a>
+<a class="toc-level-2" href="#2-alcance-implementado">2. Alcance implementado</a>
+<a class="toc-level-3" href="#21-portal-público">2.1 Portal público</a>
+<a class="toc-level-3" href="#22-autenticación-y-roles">2.2 Autenticación y roles</a>
+<a class="toc-level-3" href="#23-módulo-analista">2.3 Módulo Analista</a>
+<a class="toc-level-3" href="#24-módulo-evaluador">2.4 Módulo Evaluador</a>
+<a class="toc-level-3" href="#25-módulo-administrador">2.5 Módulo Administrador</a>
+<a class="toc-level-3" href="#26-módulo-jefatura">2.6 Módulo Jefatura</a>
+<a class="toc-level-3" href="#27-historial-y-auditoría">2.7 Historial y auditoría</a>
+<a class="toc-level-2" href="#3-funcionalidades-pendientes-o-fuera-del-alcance-actual">3. Funcionalidades pendientes o fuera del alcance actual</a>
+<a class="toc-level-2" href="#4-requisitos-funcionales">4. Requisitos funcionales</a>
+<a class="toc-level-2" href="#5-requisitos-no-funcionales">5. Requisitos no funcionales</a>
+<a class="toc-level-2" href="#6-arquitectura-del-frontend">6. Arquitectura del frontend</a>
+<a class="toc-level-2" href="#7-pruebas-automatizadas">7. Pruebas automatizadas</a>
+<a class="toc-level-2" href="#8-correspondencia-con-la-rúbrica">8. Correspondencia con la rúbrica</a>
+<a class="toc-level-2" href="#9-recorrido-de-demostración">9. Recorrido de demostración</a>
+<a class="toc-level-2" href="#10-correspondencia-con-la-problemática-vcm">10. Correspondencia con la problemática VcM</a>
+  </nav>
+  <article class="document">
+    <h1 id="ers-aquaseleccion">ERS — AquaSeleccion</h1><p><strong>Proyecto:</strong> MVP web para la gestión de evaluaciones psicolaborales — AquaChile <strong>Asignatura:</strong> DSY1104 Desarrollo Full Stack II <strong>Evaluación:</strong> Parcial N.° 2 — Avance frontend React y pruebas unitarias <strong>Versión del documento:</strong> 2.0 <strong>Fecha:</strong> 02-11-2026 <strong>Repositorio:</strong> <a href="https://github.com/DiegoDV16/AquaSeleccion" target="_blank" rel="noreferrer">https://github.com/DiegoDV16/AquaSeleccion</a></p><hr><h2 id="1-problemática">1. Problemática</h2><p>AquaChile necesita centralizar el registro de candidatos, la creación y seguimiento de solicitudes de evaluación psicolaboral, la asignación de evaluadores y la trazabilidad de las decisiones. El proceso disperso dificulta saber quién intervino en cada solicitud, en qué estado se encuentra y qué resultados se han emitido.</p><p>El proyecto resuelve este problema con un flujo único:</p><pre><code>Postulación → Registro de candidato → Solicitud → Asignación
+→ Evaluación → Resultado → Historial y auditoría</code></pre><p>La aplicación permite demostrar el recorrido completo desde el frontend y mantiene trazabilidad de cada movimiento.</p><hr><h2 id="2-alcance-implementado">2. Alcance implementado</h2><h3 id="21-portal-público">2.1 Portal público</h3><ul>
+<li>Formulario de postulación externa en <code>/postular</code>.</li>
+<li>Selección dependiente Familia de cargo → Cargo.</li>
+<li>Carga de currículum.</li>
+<li>Consentimiento de tratamiento de datos.</li>
+<li>Confirmación con número de seguimiento.</li>
+</ul><h3 id="22-autenticación-y-roles">2.2 Autenticación y roles</h3><ul>
+<li>Inicio y cierre de sesión con sesión PHP.</li>
+<li>Roles:</li>
+</ul><p>- Administrador. - Analista de Reclutamiento. - Profesional Evaluador. - Jefatura, con acceso de solo lectura.</p><ul>
+<li>Menús y rutas protegidas por rol.</li>
+<li>Restricciones también validadas en el backend.</li>
+</ul><h3 id="23-módulo-analista">2.3 Módulo Analista</h3><ul>
+<li>Registro y edición de candidatos internos.</li>
+<li>Listado, búsqueda, filtros y detalle de candidatos.</li>
+<li>Previsualización y descarga de CV.</li>
+<li>Creación de solicitudes de evaluación.</li>
+<li>Asignación de evaluador y prioridad.</li>
+<li>Listado y detalle de solicitudes con filtros.</li>
+</ul><h3 id="24-módulo-evaluador">2.4 Módulo Evaluador</h3><ul>
+<li>Bandeja de solicitudes asignadas.</li>
+<li>Ficha del postulante y antecedentes.</li>
+<li>Registro de borrador de evaluación.</li>
+<li>Finalización con resultado:</li>
+</ul><p>- Apto. - No apto. - Con observaciones.</p><ul>
+<li>Persistencia del estado de la solicitud.</li>
+</ul><h3 id="25-módulo-administrador">2.5 Módulo Administrador</h3><ul>
+<li>Dashboard con indicadores reales.</li>
+<li>Gráfico de dona para solicitudes por estado.</li>
+<li>Barras por familia de cargo y cargos con mayor demanda.</li>
+<li>Barras apiladas de resoluciones por evaluador.</li>
+<li>Listado y gestión de usuarios.</li>
+<li>Registro de postulaciones internas.</li>
+<li>Historial y auditoría de solicitudes.</li>
+<li>Exportación CSV del historial filtrado.</li>
+</ul><h3 id="26-módulo-jefatura">2.6 Módulo Jefatura</h3><ul>
+<li>Panel de resoluciones por evaluador.</li>
+<li>Consulta de usuarios en modo solo lectura.</li>
+<li>Historial y auditoría en modo solo lectura.</li>
+<li>Sin permisos para crear, editar o eliminar usuarios.</li>
+</ul><h3 id="27-historial-y-auditoría">2.7 Historial y auditoría</h3><ul>
+<li>Tabla <code>historialsolicitudes</code>.</li>
+<li>Registro de:</li>
+</ul><p>- Creación de solicitud. - Inicio de evaluación. - Actualización de borrador. - Finalización de evaluación.</p><ul>
+<li>Datos registrados:</li>
+</ul><p>- Solicitud. - Candidato. - <code>idCargo</code> y nombre del cargo. - Tipo de gestión. - Acción y detalle. - Usuario responsable. - Estado. - Fecha del movimiento.</p><ul>
+<li>Vista de detalle completo por movimiento.</li>
+<li>Filtros por tipo, estado, texto y mes.</li>
+<li>Exportación CSV.</li>
+</ul><hr><h2 id="3-funcionalidades-pendientes-o-fuera-del-alcance-actual">3. Funcionalidades pendientes o fuera del alcance actual</h2><div class="table-wrap"><table><thead><tr>
+<th>Funcionalidad</th>
+<th>Estado</th>
+</tr></thead><tbody>
+<tr>
+<td>Recuperación de contrasena</td>
+<td>Pendiente</td>
+</tr>
+<tr>
+<td>Notificaciones por correo</td>
+<td>Pendiente</td>
+</tr>
+<tr>
+<td>Batería psicométrica completa</td>
+<td>Fuera del alcance; la evaluación registra antecedentes, resultado y observaciones</td>
+</tr>
+<tr>
+<td>Firma electrónica de informes</td>
+<td>Pendiente</td>
+</tr>
+<tr>
+<td>Integración con sistemas internos de AquaChile</td>
+<td>Pendiente</td>
+</tr>
+<tr>
+<td>Despliegue productivo y endurecimiento de infraestructura</td>
+<td>Pendiente</td>
+</tr>
+<tr>
+<td>Cobertura formal de pruebas</td>
+<td>No medida; existen pruebas de componentes, permisos, filtros e historial</td>
+</tr>
+<tr>
+<td>Exportaciones distintas de CSV</td>
+<td>Pendiente</td>
+</tr>
+</tbody></table></div><blockquote>Los datos utilizados son ficticios o anonimizados. No se usan datos personales reales.</blockquote><hr><h2 id="4-requisitos-funcionales">4. Requisitos funcionales</h2><div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Requisito</th>
+<th>Estado</th>
+<th>Evidencia</th>
+</tr></thead><tbody>
+<tr>
+<td>RF-01</td>
+<td>Registrar postulaciones externas</td>
+<td>Implementado</td>
+<td><code>src/pages/public/Postular.jsx</code></td>
+</tr>
+<tr>
+<td>RF-02</td>
+<td>Autenticar usuarios por rol</td>
+<td>Implementado</td>
+<td><code>AuthContext</code>, <code>backend/api/auth</code></td>
+</tr>
+<tr>
+<td>RF-03</td>
+<td>Proteger rutas y menús por rol</td>
+<td>Implementado</td>
+<td><code>RutaProtegida</code>, <code>AppRouter</code>, <code>menu.js</code></td>
+</tr>
+<tr>
+<td>RF-04</td>
+<td>Registrar y consultar candidatos</td>
+<td>Implementado</td>
+<td>Módulos Analista y Administrador</td>
+</tr>
+<tr>
+<td>RF-05</td>
+<td>Crear solicitudes y asignar evaluador</td>
+<td>Implementado</td>
+<td><code>backend/api/solicitudes/crear.php</code></td>
+</tr>
+<tr>
+<td>RF-06</td>
+<td>Filtrar y buscar candidatos/solicitudes</td>
+<td>Implementado</td>
+<td><code>filtros.js</code>, páginas de listado</td>
+</tr>
+<tr>
+<td>RF-07</td>
+<td>Registrar evaluación y resultado</td>
+<td>Implementado</td>
+<td><code>backend/api/evaluaciones/guardar.php</code></td>
+</tr>
+<tr>
+<td>RF-08</td>
+<td>Visualizar indicadores del proceso</td>
+<td>Implementado</td>
+<td><code>AdminDashboard.jsx</code></td>
+</tr>
+<tr>
+<td>RF-09</td>
+<td>Registrar trazabilidad y auditoría</td>
+<td>Implementado</td>
+<td><code>historialsolicitudes</code>, <code>historial/listar.php</code></td>
+</tr>
+<tr>
+<td>RF-10</td>
+<td>Exportar historial filtrado</td>
+<td>Implementado</td>
+<td><code>AdminHistorial.jsx</code></td>
+</tr>
+<tr>
+<td>RF-11</td>
+<td>Gestionar usuarios</td>
+<td>Implementado</td>
+<td><code>AdminUsuarios.jsx</code>, <code>backend/api/usuarios</code></td>
+</tr>
+<tr>
+<td>RF-12</td>
+<td>Perfil Jefatura de solo lectura</td>
+<td>Implementado</td>
+<td>Rol 5, rutas y validaciones backend</td>
+</tr>
+</tbody></table></div><hr><h2 id="5-requisitos-no-funcionales">5. Requisitos no funcionales</h2><ul>
+<li><strong>Responsive:</strong> Bootstrap 5 y grillas adaptables en las vistas principales.</li>
+<li><strong>Validación:</strong> formularios con validación de campos obligatorios y formatos.</li>
+<li><strong>Seguridad:</strong> sesión PHP, rutas protegidas y validación de rol en endpoints.</li>
+<li><strong>Trazabilidad:</strong> historial append-only y usuario responsable por movimiento.</li>
+<li><strong>Usabilidad:</strong> mensajes en español, estados de carga, errores y confirmaciones.</li>
+<li><strong>Mantenibilidad:</strong> componentes reutilizables, servicios de API separados y estilos centralizados.</li>
+<li><strong>Datos:</strong> entorno de demostración con datos ficticios.</li>
+</ul><hr><h2 id="6-arquitectura-del-frontend">6. Arquitectura del frontend</h2><pre><code>src/
+├── components/
+│   ├── layout/          Navbar, Sidebar, Footer, AppLayout
+│   └── ui/              PageHeader, StatCard, badges, modales
+├── context/             AuthContext y sesión
+├── mock/                catálogos, menús y datos de apoyo
+├── pages/
+│   ├── public/          Postular
+│   ├── auth/            Login
+│   ├── analista/        Candidatos y solicitudes
+│   ├── evaluador/       Bandeja y formulario de evaluación
+│   ├── admin/           Dashboard, usuarios e historial
+│   └── ...
+├── routes/              AppRouter y RutaProtegida
+├── services/            llamadas al backend
+└── utils/               filtros y funciones auxiliares</code></pre><p>Elementos React aplicados:</p><ul>
+<li>Componentes funcionales reutilizables.</li>
+<li>Props para configurar componentes.</li>
+<li>Arreglos y <code>.map()</code> para tablas, menús, métricas y gráficos.</li>
+<li><code>useState</code> para filtros, formularios, modales y estados de carga.</li>
+<li><code>useEffect</code> para consultas al backend.</li>
+<li>Eventos para búsqueda, filtros, navegación y envío de formularios.</li>
+<li>Renderizado condicional para roles, estados y resultados.</li>
+<li>React Router para navegación protegida.</li>
+<li>Bootstrap 5 para layout y componentes visuales.</li>
+</ul><hr><h2 id="7-pruebas-automatizadas">7. Pruebas automatizadas</h2><p><strong>Herramienta:</strong> Vitest + Testing Library + jsdom.</p><p><strong>Comando:</strong></p><pre><code>npm test -- --run</code></pre><p><strong>Resultado de la ejecución:</strong></p><pre><code>Test Files  31 passed (31)
+Tests       103 passed (103)</code></pre><p><strong>Archivos principales:</strong></p><div class="table-wrap"><table><thead><tr>
+<th>Archivo</th>
+<th>Qué verifica</th>
+</tr></thead><tbody>
+<tr>
+<td><code>src/pages/analista/filtros.test.js</code></td>
+<td>Búsqueda, filtros combinados y estados</td>
+</tr>
+<tr>
+<td><code>src/pages/public/Postular.test.jsx</code></td>
+<td>Validación del formulario público y carga de catálogos</td>
+</tr>
+<tr>
+<td><code>src/pages/analista/AnalistaNuevaSolicitud.test.jsx</code></td>
+<td>Validación y creación de solicitudes</td>
+</tr>
+<tr>
+<td><code>src/pages/evaluador/EvaluadorEvaluar.test.jsx</code></td>
+<td>Validación, borrador y finalización de evaluación</td>
+</tr>
+<tr>
+<td><code>src/pages/admin/AdminUsuarios.test.jsx</code></td>
+<td>Lectura de usuarios sin acciones para Jefatura</td>
+</tr>
+<tr>
+<td><code>src/pages/admin/AdminHistorial.test.jsx</code></td>
+<td>Historial, filtros, URL y modal de detalle</td>
+</tr>
+<tr>
+<td><code>src/routes/RutaProtegida.test.jsx</code></td>
+<td>Restauración de sesión, acceso y rechazo por rol</td>
+</tr>
+<tr>
+<td><code>src/context/AuthProvider.test.jsx</code></td>
+<td>Inicio/cierre de sesión y persistencia</td>
+</tr>
+<tr>
+<td><code>src/components/layout/*.test.jsx</code></td>
+<td>Navbar, Sidebar, Footer y layout</td>
+</tr>
+<tr>
+<td><code>src/mock/*.test.js</code></td>
+<td>Roles, menús y funciones de solicitudes</td>
+</tr>
+</tbody></table></div><p><strong>Limitación:</strong> no se mide cobertura formal. Las pruebas cubren componentes de layout, autenticación, permisos, filtros, historial y formularios principales; no todos los formularios CRUD ni todos los endpoints.</p><hr><h2 id="8-correspondencia-con-la-rúbrica">8. Correspondencia con la rúbrica</h2><div class="table-wrap"><table><thead><tr>
+<th>Indicador</th>
+<th>Evidencia en el proyecto</th>
+</tr></thead><tbody>
+<tr>
+<td>IE2.1.1 Estructura React y pertinencia VcM</td>
+<td>Flujo completo de candidato, solicitud, evaluación y auditoría</td>
+</tr>
+<tr>
+<td>IE2.1.2 Componentes, props y responsive</td>
+<td>Componentes UI reutilizables, <code>.map()</code>, Bootstrap 5 y vistas adaptables</td>
+</tr>
+<tr>
+<td>IE2.1.5 Estado, formularios, filtros y navegación</td>
+<td><code>useState</code>, <code>useEffect</code>, validaciones, filtros y React Router</td>
+</tr>
+<tr>
+<td>IE2.2.1 / IE2.3.1 Pruebas Vitest</td>
+<td>31 archivos y 103 pruebas ejecutadas correctamente</td>
+</tr>
+<tr>
+<td>IE2.1.3 Problema y diseño frontend</td>
+<td>Este documento y README explican problema, alcance y solución</td>
+</tr>
+<tr>
+<td>IE2.1.4 Dominio de componentes y responsividad</td>
+<td>Arquitectura de componentes y uso de Bootstrap documentados</td>
+</tr>
+<tr>
+<td>IE2.1.6 Flujo interactivo y coherencia</td>
+<td>Recorrido funcional de postulación a historial</td>
+</tr>
+<tr>
+<td>IE2.2.2 / IE2.3.2 Evidencia y explicación de testing</td>
+<td>Comando, resultados y alcance de las pruebas documentados</td>
+</tr>
+</tbody></table></div><hr><h2 id="9-recorrido-de-demostración">9. Recorrido de demostración</h2><ol>
+<li>Abrir <code>/postular</code> y registrar un candidato externo.</li>
+<li>Iniciar sesión como Analista.</li>
+<li>Revisar el candidato, su cargo y su CV.</li>
+<li>Crear una solicitud y asignar un evaluador.</li>
+<li>Iniciar sesión como Evaluador.</li>
+<li>Abrir la solicitud asignada, guardar borrador y finalizar.</li>
+<li>Iniciar sesión como Administrador o Jefatura.</li>
+<li>Revisar indicadores, historial, detalle del movimiento y exportar CSV.</li>
+</ol><hr><h2 id="10-correspondencia-con-la-problemática-vcm">10. Correspondencia con la problemática VcM</h2><ul>
+<li><strong>Centralización:</strong> un único flujo para candidatos, solicitudes y evaluaciones.</li>
+<li><strong>Trazabilidad:</strong> historial con usuario, cargo, estado y fecha.</li>
+<li><strong>Control por roles:</strong> cada actor ve y ejecuta solo lo que le corresponde.</li>
+<li><strong>Seguimiento:</strong> estados, filtros e indicadores permiten conocer el avance.</li>
+<li><strong>Auditoría:</strong> Jefatura puede revisar información sin modificarla.</li>
+<li><strong>Escalabilidad:</strong> arquitectura preparada para integrar nuevos requisitos en la etapa Full Stack.</li>
+</ul>
+    <footer>AquaSeleccion · ERS generado desde <code>docs/ERS.md</code> · Datos ficticios</footer>
+  </article>
+</main>
+</body>
+</html>
