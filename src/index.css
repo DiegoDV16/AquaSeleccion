@@ -112,6 +112,24 @@ body {
  box-shadow: var(--aqua-shadow);
 }
 
+.aqua-filtros-menu {
+  width: 220px;
+  padding: 0.35rem;
+  border: 1px solid var(--aqua-border);
+  border-radius: 0.5rem;
+  box-shadow: var(--aqua-shadow);
+}
+
+.aqua-filtros-option {
+  border-radius: 0.35rem;
+}
+
+.aqua-filtros-option.is-active {
+  background-color: var(--aqua-surface-alt);
+  color: var(--aqua-primary-dark);
+  font-weight: 600;
+}
+
 .aqua-notificaciones-vacio {
  min-height: 72px;
  display: flex;

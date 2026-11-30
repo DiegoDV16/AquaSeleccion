@@ -91,6 +91,21 @@ describe('filtrarSolicitudes', () => {
     expect(resultado[0].id).toBe(12);
   });
 
+  it('agrupa solicitudes pendientes y finalizadas y excluye las rechazadas por Jefatura', () => {
+    const solicitudesConEstadosFinales = [
+      ...solicitudes,
+      { ...solicitudes[0], id: 15, estado: 'rechazada_analista' },
+      { ...solicitudes[0], id: 16, estado: 'seleccionado' },
+      { ...solicitudes[0], id: 17, estado: 'pendiente_jefatura' },
+      { ...solicitudes[0], id: 18, estado: 'rechazado' },
+    ];
+
+    expect(filtrarSolicitudes(solicitudesConEstadosFinales)).toHaveLength(6);
+    expect(filtrarSolicitudes(solicitudesConEstadosFinales, { estado: 'pendientes' })).toHaveLength(3);
+    expect(filtrarSolicitudes(solicitudesConEstadosFinales, { estado: 'finalizadas' })).toHaveLength(3);
+    expect(filtrarSolicitudes(solicitudesConEstadosFinales, { estado: 'rechazado' })).toHaveLength(0);
+  });
+
   it('filtra por cargo y evaluador', () => {
     expect(filtrarSolicitudes(solicitudes, { idCargo: '5' })).toHaveLength(2);
     expect(filtrarSolicitudes(solicitudes, { idEvaluador: '8' })).toHaveLength(1);

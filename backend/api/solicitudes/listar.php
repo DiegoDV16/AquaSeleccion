@@ -40,7 +40,7 @@ $idEvaluador = filter_var($_POST['idEvaluador'] ?? null, FILTER_VALIDATE_INT);
 $fechaDesde = trim((string) ($_POST['fechaDesde'] ?? ''));
 $fechaHasta = trim((string) ($_POST['fechaHasta'] ?? ''));
 
-$condiciones = [];
+$condiciones = ["s.estadoSolicitudEvaluacion <> 'rechazado'"];
 $parametros = [];
 
 if ($estado !== '') {
