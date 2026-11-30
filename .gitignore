@@ -12,7 +12,6 @@ dist*
 npm-debug.log*
 /backend/config/conexion.php
 /backend/config/resend.php
-/backend/config/calendario.php
 
 # Archivos subidos por usuarios (CV): no deben versionarse
 backend/uploads/**
