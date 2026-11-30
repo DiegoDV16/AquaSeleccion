@@ -552,6 +552,14 @@ export default function EvaluadorEvaluar() {
                   correoPostulante={candidato?.correo}
                   deshabilitado={soloLectura}
                 />
+
+                <div className="evaluador-apartado-entrevista">
+                  <AsistenteEntrevista
+                    idSolicitud={id}
+                    deshabilitado={soloLectura}
+                    onTranscripcionPreparada={setTranscripcionPreparada}
+                  />
+                </div>
               </div>
 
               <div className="card-footer evaluacion-acciones-bar d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
@@ -606,12 +614,6 @@ export default function EvaluadorEvaluar() {
           </form>
         </div>
       </div>
-
-      <AsistenteEntrevista
-        idSolicitud={id}
-        deshabilitado={soloLectura}
-        onTranscripcionPreparada={setTranscripcionPreparada}
-      />
 
       <VisorCvModal candidato={candidato} visible={cvVisible} onCerrar={() => setCvVisible(false)} />
 
