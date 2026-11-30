@@ -332,7 +332,7 @@ export default function AnalistaSolicitudDetalle() {
           </div>
 
           {puedeEditarAsignacion ? (
-            <form className="aqua-card mt-3 aqua-form" onSubmit={guardarAsignacion}>
+            <form className="aqua-card mt-3 aqua-form detalle-card" onSubmit={guardarAsignacion}>
               <div className="card-header">
                 <i className="bi bi-pencil-square me-2" aria-hidden="true" />
                 Editar solicitud y Evaluador asignado
@@ -400,13 +400,15 @@ export default function AnalistaSolicitudDetalle() {
                     <div className="form-text">{asignacion.observaciones.length}/250 caracteres.</div>
                   </div>
                 </div>
-                <button
-                  type="submit"
-                  className="btn btn-aqua mt-3"
-                  disabled={guardandoAsignacion || cargandoEvaluadores || evaluadores.length === 0}
-                >
-                  {guardandoAsignacion ? 'Guardando...' : 'Guardar cambios de asignación'}
-                </button>
+                <div className="d-flex justify-content-end mt-3">
+                  <button
+                    type="submit"
+                    className="btn btn-aqua"
+                    disabled={guardandoAsignacion || cargandoEvaluadores || evaluadores.length === 0}
+                  >
+                    {guardandoAsignacion ? 'Guardando...' : 'Guardar cambios de asignación'}
+                  </button>
+                </div>
               </div>
             </form>
           ) : (
@@ -415,7 +417,7 @@ export default function AnalistaSolicitudDetalle() {
             </div>
           )}
 
-          <div className="aqua-card mt-3">
+          <div className="aqua-card mt-3 detalle-card">
             <div className="card-header">
               <i className="bi bi-clipboard2-pulse me-2" aria-hidden="true" />
               Evaluación psicológica
