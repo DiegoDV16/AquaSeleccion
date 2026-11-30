@@ -18,8 +18,8 @@ $resultado = $aceptado ? 'Aceptado/a' : 'No seleccionado/a';
 $color = $aceptado ? '#216b35' : '#8a4b2a';
 $fondo = $aceptado ? '#eef7f0' : '#fdf4ee';
 $mensaje = $aceptado
-    ? 'Tenemos el agrado de informarle que ha sido seleccionado/a para continuar en el proceso de selección. El equipo de Personas de AquaChile se pondrá en contacto con usted para coordinar los siguientes pasos.'
-    : 'Lamentamos informarle que, en esta oportunidad, su postulación no ha sido seleccionada para continuar en el proceso. Agradecemos sinceramente el tiempo y el interés que dedicó a participar.';
+    ? 'Nos complace informarle que su postulación ha finalizado favorablemente y que ha sido seleccionado/a para el cargo. El equipo de Personas de AquaChile se pondrá en contacto con usted para coordinar los detalles de su incorporación.'
+    : 'Lamentamos informarle que, en esta oportunidad, su postulación no ha sido seleccionada. El proceso de postulación ha finalizado. Agradecemos sinceramente el tiempo y el interés que dedicó a participar.';
 ?>
 <!doctype html>
 <html lang="es">
@@ -47,9 +47,9 @@ $mensaje = $aceptado
                     <tr>
                         <td style="padding:28px 30px 12px;">
                             <span style="display:inline-block;padding:6px 11px;border-radius:999px;background-color:<?= $fondo ?>;color:<?= $color ?>;font-size:11px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;">
-                                Resultado del proceso
+                                Resultado final
                             </span>
-                            <h1 style="margin:16px 0 12px;font-size:23px;line-height:1.3;color:#0e3a5d;">Resultado de su postulación</h1>
+                            <h1 style="margin:16px 0 12px;font-size:23px;line-height:1.3;color:#0e3a5d;">Resultado final de su postulación</h1>
                             <p style="margin:0 0 6px;color:#17324d;font-size:14px;line-height:1.65;">Estimado/a <?= $escapar($nombre) ?>:</p>
                             <p style="margin:0;color:#5d7183;font-size:14px;line-height:1.65;">
                                 Nos dirigimos a usted para comunicarle el resultado de su postulación al cargo de

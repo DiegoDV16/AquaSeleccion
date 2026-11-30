@@ -125,7 +125,7 @@ function notificarDecisionJefatura(array $datos): array
     include $plantilla;
     $html = (string) ob_get_clean();
 
-    $asunto = 'Resultado de su postulación · SOL-' . str_pad((string) ((int) ($datos['idSolicitud'] ?? 0)), 4, '0', STR_PAD_LEFT)
+    $asunto = 'Resultado final de su postulación · SOL-' . str_pad((string) ((int) ($datos['idSolicitud'] ?? 0)), 4, '0', STR_PAD_LEFT)
         . ' · AquaChile';
     $resultado = ($datos['aceptado'] ?? false) ? 'Aceptado/a' : 'No seleccionado/a';
     $texto = 'Estimado/a ' . $datos['nombre'] . ":\n\n"
@@ -139,8 +139,8 @@ function notificarDecisionJefatura(array $datos): array
         . 'Fecha de decisión: ' . ($datos['fecha'] ?? '-') . "\n"
         . 'Resultado: ' . $resultado . "\n\n"
         . (($datos['aceptado'] ?? false)
-            ? 'Tenemos el agrado de informarle que ha sido seleccionado/a para continuar en el proceso. El equipo de Personas se pondrá en contacto con usted.'
-            : 'Lamentamos informarle que, en esta oportunidad, su postulación no fue seleccionada. Agradecemos su interés en AquaChile.')
+            ? 'Nos complace informarle que su postulación ha finalizado favorablemente y que ha sido seleccionado/a para el cargo. El equipo de Personas se pondrá en contacto con usted para coordinar los detalles de su incorporación.'
+            : 'Lamentamos informarle que, en esta oportunidad, su postulación no fue seleccionada. El proceso de postulación ha finalizado. Agradecemos su interés en AquaChile.')
         . "\n\nAtentamente,\nEquipo de Personas · AquaChile\n";
 
     $resultado = enviarCorreoDecision($destinatario, $asunto, $html, $texto);
