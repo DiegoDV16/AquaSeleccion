@@ -2545,6 +2545,10 @@ padding-bottom: 1.25rem;
   overflow: hidden;
 }
 
+.jefatura-card .card-body {
+  padding: 1.4rem 1.45rem;
+}
+
 .jefatura-card__header {
   align-items: flex-start;
   background: #ffffff;
@@ -2618,7 +2622,8 @@ padding-bottom: 1.25rem;
   background: #ffffff;
   border: 1px solid #dce7ef;
   border-radius: 14px;
-  padding: 1.1rem 1.2rem;
+  box-shadow: 0 3px 10px rgba(14, 58, 93, 0.04);
+  padding: 1.3rem 1.35rem;
 }
 
 .jefatura-panel--summary {
@@ -2629,9 +2634,9 @@ padding-bottom: 1.25rem;
 .jefatura-panel__header {
   align-items: flex-start;
   display: flex;
-  gap: 1rem;
+  gap: 1.25rem;
   justify-content: space-between;
-  margin-bottom: 0.85rem;
+  margin-bottom: 1.05rem;
 }
 
 .jefatura-panel__title {
@@ -2661,8 +2666,8 @@ padding-bottom: 1.25rem;
 .jefatura-summary__text {
   color: #17324d;
   font-size: 0.9rem;
-  line-height: 1.65;
-  margin-bottom: 1rem;
+  line-height: 1.7;
+  margin-bottom: 1.25rem;
 }
 
 .jefatura-summary__block {
@@ -2670,7 +2675,7 @@ padding-bottom: 1.25rem;
   border: 1px solid #e6eef4;
   border-radius: 10px;
   height: 100%;
-  padding: 0.8rem 0.9rem;
+  padding: 1rem 1.1rem;
 }
 
 .jefatura-summary__label {
@@ -2685,13 +2690,13 @@ padding-bottom: 1.25rem;
 .jefatura-summary__list {
   color: #43586b;
   font-size: 0.84rem;
-  line-height: 1.5;
+  line-height: 1.6;
   margin: 0;
   padding-left: 1.1rem;
 }
 
 .jefatura-summary__list li + li {
-  margin-top: 0.3rem;
+  margin-top: 0.45rem;
 }
 
 .jefatura-summary__quote {
@@ -2711,8 +2716,12 @@ padding-bottom: 1.25rem;
   border-top: 1px solid #e6eef4;
   color: #718191;
   font-size: 0.75rem;
-  margin: 1rem 0 0;
-  padding-top: 0.7rem;
+  margin: 1.25rem 0 0;
+  padding-top: 0.9rem;
+}
+
+.jefatura-summary > .row {
+  margin-top: 1.25rem;
 }
 
 .jefatura-data-grid {
@@ -2720,10 +2729,10 @@ padding-bottom: 1.25rem;
   border: 1px solid #e6eef4;
   border-radius: 10px;
   display: grid;
-  gap: 0.8rem;
+  gap: 1rem;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-bottom: 0.9rem;
-  padding: 0.8rem 0.9rem;
+  margin-bottom: 1.1rem;
+  padding: 1rem 1.05rem;
 }
 
 .jefatura-data-label {
@@ -2823,8 +2832,8 @@ padding-bottom: 1.25rem;
   background: #f6fafc;
   border: 1px solid #cfe1ea;
   border-radius: 14px;
-  margin-top: 1rem;
-  padding: 1.1rem 1.2rem;
+  margin-top: 1.5rem;
+  padding: 1.35rem 1.4rem;
 }
 
 @media (max-width: 767.98px) {

@@ -39,7 +39,7 @@ function ResumenJefatura({ resumen, generadoEn }) {
         </div>
       )}
 
-      <div className="row g-3">
+      <div className="row g-4">
         {bloques.map(([titulo, items]) => (
           items?.length > 0 && (
             <div className="col-md-6" key={titulo}>
@@ -229,7 +229,7 @@ export default function JefaturaResoluciones() {
                     )}
                   </section>
 
-                  <div className="row g-3 mt-1">
+                  <div className="row g-4 mt-2">
                     <div className="col-lg-7">
                       <section className="jefatura-panel h-100" aria-labelledby={`evaluacion-${solicitud.id}`}>
                         <div className="jefatura-panel__header">
@@ -297,7 +297,7 @@ export default function JefaturaResoluciones() {
                   </div>
 
                   {solicitud.transcripcion && (
-                    <section className="jefatura-panel mt-3" aria-labelledby={`transcripcion-${solicitud.id}`}>
+                    <section className="jefatura-panel mt-4" aria-labelledby={`transcripcion-${solicitud.id}`}>
                       <div className="jefatura-panel__header">
                         <div>
                           <span className="jefatura-eyebrow">Entrevista</span>
@@ -315,7 +315,7 @@ export default function JefaturaResoluciones() {
                   )}
 
                   {solicitud.nombreAudio && (
-                    <section className="jefatura-panel mt-3" aria-labelledby={`audio-${solicitud.id}`}>
+                    <section className="jefatura-panel mt-4" aria-labelledby={`audio-${solicitud.id}`}>
                       <div className="jefatura-panel__header">
                         <div>
                           <span className="jefatura-eyebrow">Evidencia</span>
