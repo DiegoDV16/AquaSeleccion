@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import PageHeader from '../../components/ui/PageHeader.jsx';
@@ -7,7 +7,7 @@ import EstadoBadge from '../../components/ui/EstadoBadge.jsx';
 import ResultadoBadge from '../../components/ui/ResultadoBadge.jsx';
 import TipoPostulacionBadge from '../../components/ui/TipoPostulacionBadge.jsx';
 import VisorCvModal from '../../components/ui/VisorCvModal.jsx';
-import { ESTADOS_SOLICITUD, formatearFecha } from '../../mock/solicitudes.js';
+import { formatearFecha } from '../../mock/solicitudes.js';
 import { eliminarSolicitud as eliminarSolicitudApi, listarSolicitudes } from '../../services/solicitudesApi.js';
 import { filtrarSolicitudes } from './filtros.js';
 
@@ -39,6 +39,8 @@ export default function AnalistaSolicitudes() {
   const [mensaje, setMensaje] = useState('');
   const [advertencia, setAdvertencia] = useState('');
   const [filtros, setFiltros] = useState(FILTROS_INICIALES);
+  const [filtrosEstadoAbiertos, setFiltrosEstadoAbiertos] = useState(false);
+  const filtrosEstadoRef = useRef(null);
   const [candidatoCv, setCandidatoCv] = useState(null);
   const [solicitudAEliminar, setSolicitudAEliminar] = useState(null);
   const [eliminando, setEliminando] = useState(false);
@@ -64,6 +66,27 @@ export default function AnalistaSolicitudes() {
   useEffect(() => {
     cargarSolicitudes();
   }, [cargarSolicitudes]);
+
+  useEffect(() => {
+    if (!filtrosEstadoAbiertos) return undefined;
+
+    function cerrarAlClickFuera(evento) {
+      if (filtrosEstadoRef.current && !filtrosEstadoRef.current.contains(evento.target)) {
+        setFiltrosEstadoAbiertos(false);
+      }
+    }
+
+    function cerrarConEscape(evento) {
+      if (evento.key === 'Escape') setFiltrosEstadoAbiertos(false);
+    }
+
+    document.addEventListener('mousedown', cerrarAlClickFuera);
+    document.addEventListener('keydown', cerrarConEscape);
+    return () => {
+      document.removeEventListener('mousedown', cerrarAlClickFuera);
+      document.removeEventListener('keydown', cerrarConEscape);
+    };
+  }, [filtrosEstadoAbiertos]);
 
   const cargos = useMemo(() => {
     const mapa = new Map();
@@ -94,11 +117,14 @@ export default function AnalistaSolicitudes() {
   }, [solicitudes]);
 
   const resumen = useMemo(
-    () =>
-      ESTADOS_SOLICITUD.map((estado) => ({
-        ...estado,
-        total: solicitudes.filter((solicitud) => solicitud.estado === estado.clave).length,
-      })),
+    () => [
+      { clave: 'todas', nombre: 'Todas' },
+      { clave: 'pendientes', nombre: 'Pendientes' },
+      { clave: 'finalizadas', nombre: 'Finalizadas' },
+    ].map((estado) => ({
+      ...estado,
+      total: filtrarSolicitudes(solicitudes, { estado: estado.clave }).length,
+    })),
     [solicitudes],
   );
 
@@ -152,32 +178,47 @@ export default function AnalistaSolicitudes() {
       {mensaje && <div className="alert alert-success" role="status">{mensaje}</div>}
       {advertencia && <div className="alert alert-warning" role="alert">{advertencia}</div>}
 
-      <div className="row g-2 mb-3">
-        <div className="col-12">
-          <div className="btn-group flex-wrap" role="group" aria-label="Filtrar solicitudes por estado">
-            <button
-              type="button"
-              className={`btn btn-sm ${filtros.estado === 'todas' ? 'btn-aqua' : 'btn-soft'}`}
-              onClick={() => actualizarFiltro('estado', 'todas')}
-            >
-              Todas ({solicitudes.length})
-            </button>
-            {resumen.map((estado) => (
-              <button
-                key={estado.clave}
-                type="button"
-                className={`btn btn-sm ${filtros.estado === estado.clave ? 'btn-aqua' : 'btn-soft'}`}
-                onClick={() => actualizarFiltro('estado', estado.clave)}
-              >
-                {estado.nombre} ({estado.total})
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
       <div className="aqua-card">
         <div className="card-header">
+          <div className="d-flex justify-content-end mb-3">
+            <div className="dropdown position-relative" ref={filtrosEstadoRef}>
+              <button
+                type="button"
+                className="btn btn-aqua btn-sm"
+                aria-expanded={filtrosEstadoAbiertos}
+                aria-controls="filtros-estado-menu"
+                aria-haspopup="true"
+                onClick={() => setFiltrosEstadoAbiertos((abiertos) => !abiertos)}
+              >
+                <i className="bi bi-funnel me-1" aria-hidden="true" />
+                Filtros
+              </button>
+              {filtrosEstadoAbiertos && (
+                <div
+                  id="filtros-estado-menu"
+                  className="dropdown-menu dropdown-menu-end show aqua-filtros-menu"
+                  role="group"
+                  aria-label="Filtrar solicitudes por estado"
+                >
+                  {resumen.map((estado) => (
+                    <button
+                      key={estado.clave}
+                      type="button"
+                      className={`dropdown-item d-flex justify-content-between align-items-center aqua-filtros-option ${filtros.estado === estado.clave ? 'is-active' : ''}`}
+                      aria-pressed={filtros.estado === estado.clave}
+                      onClick={() => {
+                        actualizarFiltro('estado', estado.clave);
+                        setFiltrosEstadoAbiertos(false);
+                      }}
+                    >
+                      <span>{estado.nombre}</span>
+                      <span className="badge text-bg-light">{estado.total}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
           <div className="row g-2">
             <div className="col-lg-4">
               <label className="visually-hidden" htmlFor="busqueda-solicitudes">

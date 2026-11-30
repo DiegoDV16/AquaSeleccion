@@ -4,6 +4,16 @@
  * para poder probarlos con Vitest sin renderizar React.
  */
 
+const SOLICITUDES_FINALIZADAS = new Set(['finalizada', 'seleccionado', 'rechazada_analista']);
+const SOLICITUDES_PENDIENTES = new Set([
+  'pendiente',
+  'en_proceso',
+  'pendiente_analista',
+  'devuelta_evaluador',
+  'aprobada_evaluador',
+  'pendiente_jefatura',
+]);
+
 /**
  * Filtra candidatos por texto (nombre, correo o telefono), origen y rango de
  * fechas de postulacion.
@@ -36,6 +46,7 @@ export function filtrarCandidatos(
 
 /**
  * Filtra solicitudes por estado, texto, cargo, evaluador y fecha de solicitud.
+ * Las solicitudes rechazadas por Jefatura se excluyen del listado del Analista.
  *
  * @param {Array<object>} solicitudes
  * @param {{ estado?: string, texto?: string, idCargo?: string|number, idEvaluador?: string|number, fechaDesde?: string }} filtros
@@ -49,7 +60,14 @@ export function filtrarSolicitudes(
 
   return solicitudes.filter((solicitud) => {
     const candidato = solicitud.candidato ?? {};
-    const coincideEstado = estado === 'todas' || solicitud.estado === estado;
+    const coincideEstado =
+      solicitud.estado !== 'rechazado' &&
+      (
+        estado === 'todas' ||
+        (estado === 'pendientes' && SOLICITUDES_PENDIENTES.has(solicitud.estado)) ||
+        (estado === 'finalizadas' && SOLICITUDES_FINALIZADAS.has(solicitud.estado)) ||
+        (!['todas', 'pendientes', 'finalizadas'].includes(estado) && solicitud.estado === estado)
+      );
     const coincideCargo = idCargo === 'todos' || String(candidato.idCargo) === String(idCargo);
     const coincideEvaluador =
       idEvaluador === 'todos' || String(solicitud.evaluador?.id ?? '') === String(idEvaluador);
