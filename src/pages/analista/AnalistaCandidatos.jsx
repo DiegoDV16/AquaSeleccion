@@ -590,85 +590,143 @@ export default function AnalistaCandidatos() {
             aria-modal="true"
             aria-labelledby="detalle-candidato-titulo"
           >
-            <div className="modal-dialog modal-lg modal-dialog-centered">
-              <div className="modal-content">
-                <div className="modal-header">
-                  <h5 className="modal-title" id="detalle-candidato-titulo">
-                    <i className="bi bi-person-vcard me-2" aria-hidden="true" />
-                    {detalle.nombreCompleto}
-                  </h5>
+            <div className="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+              <div className="modal-content candidato-detalle">
+                <div className="modal-header candidato-detalle__header">
+                  <div className="d-flex align-items-start gap-3">
+                    <span className="candidato-detalle__avatar" aria-hidden="true">
+                      {`${detalle.nombres?.[0] ?? ''}${detalle.apellidoPaterno?.[0] ?? ''}` || '?'}
+                    </span>
+                    <div>
+                      <span className="candidato-detalle__eyebrow">Ficha del postulante</span>
+                      <h5 className="modal-title candidato-detalle__title" id="detalle-candidato-titulo">
+                        {detalle.nombreCompleto}
+                      </h5>
+                      <p className="candidato-detalle__subtitle">
+                        {detalle.cargo} · {detalle.familiaCargo}
+                      </p>
+                    </div>
+                  </div>
                   <button type="button" className="btn-close" onClick={() => setDetalle(null)} aria-label="Cerrar" />
                 </div>
+
                 <div className="modal-body">
-                  <div className="row g-3 small">
+                  <div className="candidato-detalle__badges">
+                    <TipoPostulacionBadge tipo={detalle.tipoPostulacion} />
+                    <span
+                      className={`badge badge-estado ${
+                        (ESTADOS_CANDIDATO[detalle.estado] ?? ESTADOS_CANDIDATO.pendiente).clase
+                      }`}
+                    >
+                      {(ESTADOS_CANDIDATO[detalle.estado] ?? ESTADOS_CANDIDATO.pendiente).nombre}
+                    </span>
+                    <span className="candidato-detalle__folio">
+                      {detalle.idSolicitudReciente
+                        ? `SOL-${String(detalle.idSolicitudReciente).padStart(4, '0')}`
+                        : 'Sin solicitud de evaluación'}
+                    </span>
+                  </div>
+
+                  <div className="row g-4">
                     <div className="col-md-6">
-                      <p className="text-muted-aqua mb-1">Correo</p>
-                      <p className="mb-3">{detalle.correo}</p>
-                      <p className="text-muted-aqua mb-1">Telefono</p>
-                      <p className="mb-3">{detalle.telefono ?? '-'}</p>
-                      <p className="text-muted-aqua mb-1">Origen de la postulacion</p>
-                      <p className="mb-3">
-                        <TipoPostulacionBadge tipo={detalle.tipoPostulacion} />
-                      </p>
-                      <p className="text-muted-aqua mb-1">Estado del candidato</p>
-                      <p className="mb-0">
-                        <span
-                          className={`badge badge-estado ${
-                            (ESTADOS_CANDIDATO[detalle.estado] ?? ESTADOS_CANDIDATO.pendiente).clase
-                          }`}
-                        >
-                          {(ESTADOS_CANDIDATO[detalle.estado] ?? ESTADOS_CANDIDATO.pendiente).nombre}
-                        </span>
-                      </p>
+                      <section className="candidato-detalle__panel" aria-labelledby="detalle-contacto">
+                        <div className="candidato-detalle__panel-head">
+                          <i className="bi bi-envelope" aria-hidden="true" />
+                          <h6 id="detalle-contacto">Datos de contacto</h6>
+                        </div>
+                        <div className="candidato-detalle__field">
+                          <span>Correo</span>
+                          <strong>{detalle.correo}</strong>
+                        </div>
+                        <div className="candidato-detalle__field">
+                          <span>Teléfono</span>
+                          <strong>{detalle.telefono ?? 'No informado'}</strong>
+                        </div>
+                      </section>
                     </div>
+
                     <div className="col-md-6">
-                      <p className="text-muted-aqua mb-1">Cargo postulado</p>
-                      <p className="mb-3">{detalle.cargo}</p>
-                      <p className="text-muted-aqua mb-1">Familia de cargo</p>
-                      <p className="mb-3">{detalle.familiaCargo}</p>
-                      <p className="text-muted-aqua mb-1">Fecha de postulacion</p>
-                      <p className="mb-3">{formatearFecha(detalle.fechaPostulacion)}</p>
-                      <p className="text-muted-aqua mb-1">Solicitud de evaluacion</p>
-                      <p className="mb-0">
-                        {detalle.idSolicitudReciente
-                          ? `SOL-${String(detalle.idSolicitudReciente).padStart(4, '0')}`
-                          : 'Sin solicitud creada'}
-                      </p>
+                      <section className="candidato-detalle__panel" aria-labelledby="detalle-postulacion">
+                        <div className="candidato-detalle__panel-head">
+                          <i className="bi bi-briefcase" aria-hidden="true" />
+                          <h6 id="detalle-postulacion">Datos de la postulación</h6>
+                        </div>
+                        <div className="candidato-detalle__field">
+                          <span>Cargo postulado</span>
+                          <strong>{detalle.cargo}</strong>
+                        </div>
+                        <div className="candidato-detalle__field">
+                          <span>Familia de cargo</span>
+                          <strong>{detalle.familiaCargo}</strong>
+                        </div>
+                        <div className="candidato-detalle__field">
+                          <span>Fecha de postulación</span>
+                          <strong>{formatearFecha(detalle.fechaPostulacion)}</strong>
+                        </div>
+                      </section>
                     </div>
+
+                    <div className="col-12">
+                      <section className="candidato-detalle__panel candidato-detalle__panel--wide" aria-labelledby="detalle-solicitud">
+                        <div className="candidato-detalle__panel-head">
+                          <i className="bi bi-clipboard-check" aria-hidden="true" />
+                          <h6 id="detalle-solicitud">Solicitud de evaluación</h6>
+                        </div>
+                        <div className="candidato-detalle__field candidato-detalle__field--inline">
+                          <span>Estado</span>
+                          <strong>
+                            {detalle.idSolicitudReciente
+                              ? `Asociada a SOL-${String(detalle.idSolicitudReciente).padStart(4, '0')}`
+                              : 'Aún no se ha creado una solicitud para este postulante.'}
+                          </strong>
+                        </div>
+                      </section>
+                    </div>
+
                     {detalle.observaciones && (
                       <div className="col-12">
-                        <p className="text-muted-aqua mb-1">Observaciones</p>
-                        <p className="mb-0">{detalle.observaciones}</p>
+                        <section className="candidato-detalle__panel" aria-labelledby="detalle-observaciones">
+                          <div className="candidato-detalle__panel-head">
+                            <i className="bi bi-chat-left-text" aria-hidden="true" />
+                            <h6 id="detalle-observaciones">Observaciones</h6>
+                          </div>
+                          <p className="candidato-detalle__observation">{detalle.observaciones}</p>
+                        </section>
                       </div>
                     )}
                   </div>
                 </div>
-                <div className="modal-footer">
-                  <button type="button" className="btn btn-soft" onClick={() => setDetalle(null)}>
-                    Cerrar
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-soft"
-                    onClick={() => setCandidatoCv(detalle)}
-                    disabled={!detalle.cvArchivo}
-                  >
-                    <i className="bi bi-file-earmark-pdf me-1" aria-hidden="true" />
-                    Ver CV
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-soft"
-                    onClick={() => {
-                      setDetalle(null);
-                      abrirEditar(detalle);
-                    }}
-                  >
-                    <i className="bi bi-pencil-square me-1" aria-hidden="true" />
-                    Editar
-                  </button>
+
+                <div className="modal-footer candidato-detalle__footer">
+                  <p className="candidato-detalle__note mb-0">
+                    El Analista puede crear la solicitud y cambiar el Evaluador hasta que se envíe la evaluación.
+                  </p>
+                  <div className="d-flex gap-2">
+                    <button type="button" className="btn btn-soft" onClick={() => setDetalle(null)}>
+                      Cerrar
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-soft"
+                      onClick={() => setCandidatoCv(detalle)}
+                      disabled={!detalle.cvArchivo}
+                    >
+                      <i className="bi bi-file-earmark-pdf me-1" aria-hidden="true" />
+                      Ver CV
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-aqua"
+                      onClick={() => {
+                        setDetalle(null);
+                        abrirEditar(detalle);
+                      }}
+                    >
+                      <i className="bi bi-pencil-square me-1" aria-hidden="true" />
+                      Editar
+                    </button>
+                  </div>
                 </div>
-                <p className="form-text mb-0 mt-2">El Analista crea las solicitudes y puede cambiar el Evaluador hasta que se envíe la evaluación.</p>
               </div>
             </div>
           </div>

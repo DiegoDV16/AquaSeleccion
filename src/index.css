@@ -2974,3 +2974,188 @@ padding-bottom: 1.25rem;
     justify-content: space-between;
   }
 }
+
+/* Analista: ficha del postulante */
+.candidato-detalle .modal-header {
+  align-items: flex-start;
+}
+
+.candidato-detalle__header {
+  background: linear-gradient(135deg, #f7fbfd 0%, #ffffff 70%);
+  border-bottom: 1px solid #e1ebf1;
+  padding: 1.15rem 1.35rem;
+}
+
+.candidato-detalle__avatar {
+  align-items: center;
+  background: #e5f2f7;
+  border: 1px solid #c9e3ed;
+  border-radius: 14px;
+  color: #0e3a5d;
+  display: inline-flex;
+  flex: 0 0 52px;
+  font-size: 1rem;
+  font-weight: 800;
+  height: 52px;
+  justify-content: center;
+  letter-spacing: 0.04em;
+}
+
+.candidato-detalle__eyebrow {
+  color: #718191;
+  display: block;
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  margin-bottom: 0.2rem;
+  text-transform: uppercase;
+}
+
+.candidato-detalle__title {
+  color: #0e3a5d;
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.candidato-detalle__subtitle {
+  color: #647789;
+  font-size: 0.82rem;
+  margin: 0.3rem 0 0;
+}
+
+.candidato-detalle .modal-body {
+  padding: 1.15rem 1.35rem;
+}
+
+.candidato-detalle__badges {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.15rem;
+}
+
+.candidato-detalle__folio {
+  background: #f1f6f9;
+  border: 1px solid #dce8ef;
+  border-radius: 999px;
+  color: #0e3a5d;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.35rem 0.65rem;
+}
+
+.candidato-detalle__panel {
+  background: #ffffff;
+  border: 1px solid #dee9f0;
+  border-radius: 12px;
+  height: 100%;
+  padding: 1rem 1.1rem;
+}
+
+.candidato-detalle__panel--wide {
+  background: #f8fbfd;
+}
+
+.candidato-detalle__panel-head {
+  align-items: center;
+  color: #0e3a5d;
+  display: flex;
+  gap: 0.55rem;
+  margin-bottom: 0.85rem;
+}
+
+.candidato-detalle__panel-head i {
+  color: #4f8ca2;
+  font-size: 0.95rem;
+}
+
+.candidato-detalle__panel-head h6 {
+  font-size: 0.83rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.candidato-detalle__field + .candidato-detalle__field {
+  border-top: 1px solid #eef3f7;
+  margin-top: 0.65rem;
+  padding-top: 0.65rem;
+}
+
+.candidato-detalle__field > span {
+  color: #718191;
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.18rem;
+  text-transform: uppercase;
+}
+
+.candidato-detalle__field > strong {
+  color: #17324d;
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.candidato-detalle__field--inline {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.candidato-detalle__field--inline > span {
+  margin-bottom: 0;
+}
+
+.candidato-detalle__observation {
+  color: #43586b;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.candidato-detalle__footer {
+  align-items: center;
+  background: #fbfdfe;
+  border-top: 1px solid #e1ebf1;
+  justify-content: space-between;
+  padding: 0.9rem 1.35rem;
+}
+
+.candidato-detalle__note {
+  color: #718191;
+  font-size: 0.73rem;
+  line-height: 1.45;
+  max-width: 52%;
+}
+
+@media (max-width: 575.98px) {
+  .candidato-detalle__header {
+    padding: 1rem;
+  }
+
+  .candidato-detalle .modal-body {
+    padding: 1rem;
+  }
+
+  .candidato-detalle__footer {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0.8rem;
+    padding: 0.9rem 1rem;
+  }
+
+  .candidato-detalle__footer > div {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .candidato-detalle__note {
+    max-width: 100%;
+  }
+}
