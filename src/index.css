@@ -3537,14 +3537,3 @@ padding-bottom: 1.25rem;
     margin-left: 1.9rem;
   }
 }
-
-/* Evaluador: apartado de entrevista dentro del formulario */
-.evaluador-apartado-entrevista {
-  border-top: 1px solid #dce7ef;
-  margin-top: 1.5rem;
-  padding-top: 1.5rem;
-}
-
-.evaluador-apartado-entrevista .asistente-entrevista {
-  margin-top: 0 !important;
-}

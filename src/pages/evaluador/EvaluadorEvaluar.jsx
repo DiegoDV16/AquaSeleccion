@@ -553,13 +553,11 @@ export default function EvaluadorEvaluar() {
                   deshabilitado={soloLectura}
                 />
 
-                <div className="evaluador-apartado-entrevista">
-                  <AsistenteEntrevista
-                    idSolicitud={id}
-                    deshabilitado={soloLectura}
-                    onTranscripcionPreparada={setTranscripcionPreparada}
-                  />
-                </div>
+                <AsistenteEntrevista
+                  idSolicitud={id}
+                  deshabilitado={soloLectura}
+                  onTranscripcionPreparada={setTranscripcionPreparada}
+                />
               </div>
 
               <div className="card-footer evaluacion-acciones-bar d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
