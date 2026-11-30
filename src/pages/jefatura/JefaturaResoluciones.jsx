@@ -11,44 +11,50 @@ import {
 function ResumenJefatura({ resumen, generadoEn }) {
   if (!resumen) return null;
 
+  const bloques = [
+    ['Fortalezas', resumen.fortalezas],
+    ['Brechas', resumen.brechas],
+    ['Puntos a verificar', resumen.puntosVerificar],
+    ['Información faltante', resumen.informacionFaltante],
+  ];
+
   return (
-    <div className="border rounded-3 p-3 mt-3 bg-white">
-      <h4 className="h6 mb-2">Resumen ejecutivo</h4>
-      <p className="small mb-3">{resumen.sintesis}</p>
+    <div className="jefatura-summary">
+      <p className="jefatura-summary__text">{resumen.sintesis}</p>
 
       {resumen.evidenciasEntrevista?.length > 0 && (
-        <>
-          <h5 className="h6 small text-uppercase text-muted-aqua">Evidencias de entrevista</h5>
-          <ul className="small mb-3">
+        <div className="jefatura-summary__block">
+          <h4 className="jefatura-summary__label">Evidencias de entrevista</h4>
+          <ul className="jefatura-summary__list">
             {resumen.evidenciasEntrevista.map((evidencia, indice) => (
               <li key={`${evidencia.cita}-${indice}`}>
-                <strong>{evidencia.marcaTiempo || 'Sin marca'}:</strong> “{evidencia.cita}”
-                {evidencia.competencia && <span className="text-muted-aqua"> · {evidencia.competencia}</span>}
+                <span className="jefatura-summary__quote">“{evidencia.cita}”</span>
+                <span className="jefatura-summary__source">
+                  {evidencia.marcaTiempo || 'Sin marca'}
+                  {evidencia.competencia ? ` · ${evidencia.competencia}` : ''}
+                </span>
               </li>
             ))}
           </ul>
-        </>
+        </div>
       )}
 
       <div className="row g-3">
-        {[
-          ['Fortalezas', resumen.fortalezas],
-          ['Brechas', resumen.brechas],
-          ['Puntos a verificar', resumen.puntosVerificar],
-          ['Información faltante', resumen.informacionFaltante],
-        ].map(([titulo, items]) => (
+        {bloques.map(([titulo, items]) => (
           items?.length > 0 && (
             <div className="col-md-6" key={titulo}>
-              <h5 className="h6 small text-uppercase text-muted-aqua">{titulo}</h5>
-              <ul className="small mb-0">
-                {items.map((item, indice) => <li key={`${titulo}-${indice}`}>{item}</li>)}
-              </ul>
+              <div className="jefatura-summary__block">
+                <h4 className="jefatura-summary__label">{titulo}</h4>
+                <ul className="jefatura-summary__list">
+                  {items.map((item, indice) => <li key={`${titulo}-${indice}`}>{item}</li>)}
+                </ul>
+              </div>
             </div>
           )
         ))}
       </div>
 
-      <p className="form-text mb-0 mt-3">
+      <p className="jefatura-summary__note">
         {generadoEn ? `Generado ${formatearFecha(generadoEn)}. ` : ''}
         {resumen.aviso}
       </p>
@@ -161,131 +167,226 @@ export default function JefaturaResoluciones() {
           </div>
         </div>
       ) : (
-        <div className="d-flex flex-column gap-3">
+        <div className="d-flex flex-column gap-4">
           {solicitudes.map((solicitud) => {
             const candidato = solicitud.candidato;
             const analisis = solicitud.analisis;
+            const urlAudio = `backend/api/evaluaciones/audio.php?idSolicitud=${encodeURIComponent(solicitud.id)}`;
+
             return (
-              <article className="aqua-card" key={solicitud.id}>
-                <div className="card-header d-flex flex-wrap justify-content-between gap-2">
-                  <span className="fw-semibold">SOL-{String(solicitud.id).padStart(4, '0')} · {candidato?.nombreCompleto}</span>
-                  <span>{candidato?.familiaCargo} · {candidato?.cargo}</span>
+              <article className="aqua-card jefatura-card" key={solicitud.id}>
+                <div className="card-header jefatura-card__header">
+                  <div>
+                    <span className="jefatura-eyebrow">
+                      SOL-{String(solicitud.id).padStart(4, '0')}
+                    </span>
+                    <h2 className="jefatura-card__title">{candidato?.nombreCompleto}</h2>
+                    <p className="jefatura-card__meta">
+                      {candidato?.familiaCargo} · {candidato?.cargo}
+                    </p>
+                  </div>
+                  <div className="jefatura-card__badges">
+                    <span className="jefatura-chip jefatura-chip--priority">
+                      Prioridad {solicitud.prioridad || 'normal'}
+                    </span>
+                    <span className="jefatura-chip jefatura-chip--status">
+                      Pendiente de decisión
+                    </span>
+                  </div>
                 </div>
+
                 <div className="card-body">
-                  <div className="border rounded-3 p-3 mb-3 bg-light">
-                    <div className="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                  <section className="jefatura-panel jefatura-panel--summary" aria-labelledby={`resumen-${solicitud.id}`}>
+                    <div className="jefatura-panel__header">
                       <div>
-                        <h3 className="h6 mb-1">Resumen ejecutivo para Jefatura</h3>
-                        <p className="small text-muted-aqua mb-0">
+                        <span className="jefatura-eyebrow">Apoyo a la decisión</span>
+                        <h3 className="jefatura-panel__title" id={`resumen-${solicitud.id}`}>
+                          Resumen ejecutivo para Jefatura
+                        </h3>
+                        <p className="jefatura-panel__hint">
                           Ordena la evidencia para tu revisión. No recomienda aceptar ni rechazar.
                         </p>
                       </div>
                       <button
                         type="button"
-                        className="btn btn-aqua btn-sm"
+                        className="btn btn-aqua btn-sm flex-shrink-0"
                         onClick={() => generarResumen(solicitud)}
                         disabled={generandoResumen === solicitud.id}
                       >
                         {generandoResumen === solicitud.id ? 'Generando...' : 'Generar resumen con IA'}
                       </button>
                     </div>
+
                     {solicitud.resumenJefatura ? (
                       <ResumenJefatura
                         resumen={solicitud.resumenJefatura}
                         generadoEn={solicitud.resumenGeneradoEn}
                       />
                     ) : (
-                      <p className="small text-muted-aqua mb-0 mt-3">
+                      <div className="jefatura-empty">
                         Aún no hay un resumen ejecutivo generado para esta solicitud.
-                      </p>
+                      </div>
                     )}
+                  </section>
+
+                  <div className="row g-3 mt-1">
+                    <div className="col-lg-7">
+                      <section className="jefatura-panel h-100" aria-labelledby={`evaluacion-${solicitud.id}`}>
+                        <div className="jefatura-panel__header">
+                          <div>
+                            <span className="jefatura-eyebrow">Evaluador</span>
+                            <h3 className="jefatura-panel__title" id={`evaluacion-${solicitud.id}`}>
+                              Evaluación recibida
+                            </h3>
+                          </div>
+                          <span className="jefatura-chip jefatura-chip--result">
+                            {solicitud.evaluacion?.resultado || 'Sin resultado'}
+                          </span>
+                        </div>
+
+                        <div className="jefatura-data-grid">
+                          <div>
+                            <span className="jefatura-data-label">Resultado</span>
+                            <strong className="jefatura-data-value">
+                              {solicitud.evaluacion?.resultado || 'No registrado'}
+                            </strong>
+                          </div>
+                          <div>
+                            <span className="jefatura-data-label">Asignada</span>
+                            <strong className="jefatura-data-value">
+                              {formatearFecha(solicitud.fechaAsignacion)}
+                            </strong>
+                          </div>
+                        </div>
+
+                        <div className="jefatura-text-block">
+                          <span className="jefatura-data-label">Observaciones del Evaluador:</span>
+                          <p>{solicitud.evaluacion?.observacion || 'Sin observaciones.'}</p>
+                        </div>
+
+                        {solicitud.evaluacion?.comentarioEntrevista && (
+                          <div className="jefatura-text-block">
+                            <span className="jefatura-data-label">Comentario de entrevista:</span>
+                            <p>{solicitud.evaluacion.comentarioEntrevista}</p>
+                          </div>
+                        )}
+                      </section>
+                    </div>
+
+                    <div className="col-lg-5">
+                      <section className="jefatura-panel h-100" aria-labelledby={`analisis-${solicitud.id}`}>
+                        <div className="jefatura-panel__header">
+                          <div>
+                            <span className="jefatura-eyebrow">Analista</span>
+                            <h3 className="jefatura-panel__title" id={`analisis-${solicitud.id}`}>
+                              Análisis complementario
+                            </h3>
+                          </div>
+                          <span className="jefatura-score">
+                            {analisis?.puntaje ?? '—'}<small>/100</small>
+                          </span>
+                        </div>
+                        <p className="jefatura-analysis">
+                          {analisis?.resumen || 'El Analista aún no ha generado un análisis complementario.'}
+                        </p>
+                        <p className="jefatura-panel__hint mb-0">
+                          Puntaje referencial. No decide por sí solo la selección.
+                        </p>
+                      </section>
+                    </div>
                   </div>
 
-                  <div className="row g-3">
-                    <div className="col-md-8">
-                      <h3 className="h6">Análisis del Analista (opcional)</h3>
-                      <p className="small">
-                        {analisis?.resumen || 'El Analista aún no genera un análisis complementario; la solicitud ya está disponible para decisión.'}
-                      </p>
-                      <p className="small mb-2">
-                        Puntaje referencial: <strong>{analisis?.puntaje ?? '—'}/100</strong>
-                        {' · '}Resultado del Evaluador: <strong>{solicitud.evaluacion?.resultado ?? '—'}</strong>
-                      </p>
-                      <p className="small">
-                        <strong>Observaciones del Evaluador:</strong> {solicitud.evaluacion?.observacion || 'Sin observaciones.'}
-                      </p>
-                      {solicitud.evaluacion?.comentarioEntrevista && (
-                        <p className="small"><strong>Comentario de entrevista:</strong> {solicitud.evaluacion.comentarioEntrevista}</p>
-                      )}
-                      <p className="form-text">Asignada {formatearFecha(solicitud.fechaAsignacion)}</p>
-                    </div>
-                    <div className="col-md-4">
-                      <label className="form-label" htmlFor={`decision-nota-${solicitud.id}`}>
-                        Fundamento de la decision
-                      </label>
-                      <textarea
-                        className="form-control"
-                        id={`decision-nota-${solicitud.id}`}
-                        rows={4}
-                        maxLength={1000}
-                        minLength={10}
-                        value={observaciones[solicitud.id] ?? ''}
-                        onChange={(evento) => setObservaciones((actual) => ({
-                          ...actual,
-                          [solicitud.id]: evento.target.value,
-                        }))}
-                        placeholder="Justifica la decision final."
-                      />
-                    </div>
-                  </div>
                   {solicitud.transcripcion && (
-                    <details className="mt-3">
-                      <summary className="fw-semibold">Leer transcripción de la entrevista</summary>
-                      <pre className="small bg-light border rounded p-3 mt-2 mb-0" style={{ maxHeight: '320px', overflowY: 'auto', whiteSpace: 'pre-wrap' }}>
-                        {solicitud.transcripcion}
-                      </pre>
-                    </details>
+                    <section className="jefatura-panel mt-3" aria-labelledby={`transcripcion-${solicitud.id}`}>
+                      <div className="jefatura-panel__header">
+                        <div>
+                          <span className="jefatura-eyebrow">Entrevista</span>
+                          <h3 className="jefatura-panel__title" id={`transcripcion-${solicitud.id}`}>
+                            Transcripción
+                          </h3>
+                        </div>
+                        <span className="jefatura-panel__hint">Revisa las citas antes de decidir</span>
+                      </div>
+                      <details className="jefatura-transcript">
+                        <summary>Leer transcripción completa</summary>
+                        <pre>{solicitud.transcripcion}</pre>
+                      </details>
+                    </section>
                   )}
-                  <div className="d-flex flex-wrap gap-2 mt-3">
-                    <button
-                      type="button"
-                      className="btn btn-success btn-sm"
-                      onClick={() => decidir(solicitud, 'aceptar')}
-                      disabled={guardando === solicitud.id}
-                    >
-                      Aceptar postulante
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-outline-danger btn-sm"
-                      onClick={() => decidir(solicitud, 'rechazar')}
-                      disabled={guardando === solicitud.id}
-                    >
-                      Rechazar postulante
-                    </button>
-                    {solicitud.nombreAudio && (
-                      solicitud.tipoMime.startsWith('video/') ? (
-                        <video
-                          className="ms-auto"
-                          controls
-                          preload="none"
-                          src={`backend/api/evaluaciones/audio.php?idSolicitud=${encodeURIComponent(solicitud.id)}`}
-                          style={{ maxWidth: '100%', maxHeight: '320px' }}
-                        >
-                          Tu navegador no permite reproducir este video.
-                        </video>
-                      ) : (
-                        <audio
-                          className="ms-auto"
-                          controls
-                          preload="none"
-                          src={`backend/api/evaluaciones/audio.php?idSolicitud=${encodeURIComponent(solicitud.id)}`}
-                        >
-                          Tu navegador no permite reproducir este audio.
-                        </audio>
-                      )
-                    )}
-                  </div>
+
+                  {solicitud.nombreAudio && (
+                    <section className="jefatura-panel mt-3" aria-labelledby={`audio-${solicitud.id}`}>
+                      <div className="jefatura-panel__header">
+                        <div>
+                          <span className="jefatura-eyebrow">Evidencia</span>
+                          <h3 className="jefatura-panel__title" id={`audio-${solicitud.id}`}>
+                            Grabación de la entrevista
+                          </h3>
+                        </div>
+                      </div>
+                      <div className="jefatura-media">
+                        {solicitud.tipoMime.startsWith('video/') ? (
+                          <video controls preload="none" src={urlAudio}>
+                            Tu navegador no permite reproducir este video.
+                          </video>
+                        ) : (
+                          <audio controls preload="none" src={urlAudio}>
+                            Tu navegador no permite reproducir este audio.
+                          </audio>
+                        )}
+                      </div>
+                    </section>
+                  )}
+
+                  <section className="jefatura-decision" aria-labelledby={`decision-${solicitud.id}`}>
+                    <div className="jefatura-panel__header">
+                      <div>
+                        <span className="jefatura-eyebrow">Decisión final</span>
+                        <h3 className="jefatura-panel__title" id={`decision-${solicitud.id}`}>
+                          Resolución de Jefatura
+                        </h3>
+                        <p className="jefatura-panel__hint">
+                          La decisión es humana. El resumen de IA es solo un apoyo.
+                        </p>
+                      </div>
+                    </div>
+
+                    <label className="form-label" htmlFor={`decision-nota-${solicitud.id}`}>
+                      Fundamento de la decisión
+                    </label>
+                    <textarea
+                      className="form-control"
+                      id={`decision-nota-${solicitud.id}`}
+                      rows={4}
+                      maxLength={1000}
+                      minLength={10}
+                      value={observaciones[solicitud.id] ?? ''}
+                      onChange={(evento) => setObservaciones((actual) => ({
+                        ...actual,
+                        [solicitud.id]: evento.target.value,
+                      }))}
+                      placeholder="Justifica la decisión final."
+                    />
+
+                    <div className="d-flex flex-wrap gap-2 mt-3">
+                      <button
+                        type="button"
+                        className="btn btn-success btn-sm"
+                        onClick={() => decidir(solicitud, 'aceptar')}
+                        disabled={guardando === solicitud.id}
+                      >
+                        Aceptar postulante
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-outline-danger btn-sm"
+                        onClick={() => decidir(solicitud, 'rechazar')}
+                        disabled={guardando === solicitud.id}
+                      >
+                        Rechazar postulante
+                      </button>
+                    </div>
+                  </section>
                 </div>
               </article>
             );

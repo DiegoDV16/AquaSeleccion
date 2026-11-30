@@ -2539,3 +2539,309 @@ padding-bottom: 1.25rem;
     width: 100%;
   }
 }
+
+/* Jefatura: ficha de decisión */
+.jefatura-card {
+  overflow: hidden;
+}
+
+.jefatura-card__header {
+  align-items: flex-start;
+  background: #ffffff;
+  border-bottom: 1px solid #e3edf3;
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  padding: 1.15rem 1.3rem;
+}
+
+.jefatura-card__title {
+  color: #0e3a5d;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0.25rem 0 0.2rem;
+}
+
+.jefatura-card__meta {
+  color: #647789;
+  font-size: 0.84rem;
+  margin: 0;
+}
+
+.jefatura-card__badges {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.jefatura-eyebrow {
+  color: #718191;
+  display: block;
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.jefatura-chip {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 0.35rem 0.65rem;
+  white-space: nowrap;
+}
+
+.jefatura-chip--priority {
+  background: #fff7e8;
+  border-color: #f1d39b;
+  color: #8a5b00;
+}
+
+.jefatura-chip--status {
+  background: #edf6f9;
+  border-color: #c8e3eb;
+  color: #006973;
+}
+
+.jefatura-chip--result {
+  background: #eef7f0;
+  border-color: #c9e6cf;
+  color: #216b35;
+}
+
+.jefatura-panel {
+  background: #ffffff;
+  border: 1px solid #dce7ef;
+  border-radius: 14px;
+  padding: 1.1rem 1.2rem;
+}
+
+.jefatura-panel--summary {
+  background: linear-gradient(135deg, #f6fbfd 0%, #ffffff 70%);
+  border-color: #cfe3ec;
+}
+
+.jefatura-panel__header {
+  align-items: flex-start;
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  margin-bottom: 0.85rem;
+}
+
+.jefatura-panel__title {
+  color: #0e3a5d;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 0.2rem 0 0;
+}
+
+.jefatura-panel__hint {
+  color: #718191;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  margin: 0.2rem 0 0;
+}
+
+.jefatura-empty {
+  background: #ffffff;
+  border: 1px dashed #c9dbe5;
+  border-radius: 10px;
+  color: #718191;
+  font-size: 0.84rem;
+  padding: 0.9rem 1rem;
+}
+
+.jefatura-summary__text {
+  color: #17324d;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  margin-bottom: 1rem;
+}
+
+.jefatura-summary__block {
+  background: #ffffff;
+  border: 1px solid #e6eef4;
+  border-radius: 10px;
+  height: 100%;
+  padding: 0.8rem 0.9rem;
+}
+
+.jefatura-summary__label {
+  color: #0e3a5d;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin: 0 0 0.45rem;
+  text-transform: uppercase;
+}
+
+.jefatura-summary__list {
+  color: #43586b;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.jefatura-summary__list li + li {
+  margin-top: 0.3rem;
+}
+
+.jefatura-summary__quote {
+  color: #17324d;
+  display: block;
+  font-style: italic;
+}
+
+.jefatura-summary__source {
+  color: #718191;
+  display: block;
+  font-size: 0.76rem;
+  margin-top: 0.15rem;
+}
+
+.jefatura-summary__note {
+  border-top: 1px solid #e6eef4;
+  color: #718191;
+  font-size: 0.75rem;
+  margin: 1rem 0 0;
+  padding-top: 0.7rem;
+}
+
+.jefatura-data-grid {
+  background: #f8fbfd;
+  border: 1px solid #e6eef4;
+  border-radius: 10px;
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 0.9rem;
+  padding: 0.8rem 0.9rem;
+}
+
+.jefatura-data-label {
+  color: #718191;
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.jefatura-data-value {
+  color: #17324d;
+  display: block;
+  font-size: 0.9rem;
+  margin-top: 0.2rem;
+}
+
+.jefatura-text-block {
+  border-top: 1px solid #eef3f7;
+  padding-top: 0.7rem;
+}
+
+.jefatura-text-block + .jefatura-text-block {
+  margin-top: 0.7rem;
+}
+
+.jefatura-text-block p {
+  color: #43586b;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  margin: 0.25rem 0 0;
+}
+
+.jefatura-analysis {
+  color: #43586b;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  margin-bottom: 0.75rem;
+}
+
+.jefatura-score {
+  color: #0e3a5d;
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.jefatura-score small {
+  color: #718191;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.jefatura-transcript summary {
+  color: #0e3a5d;
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.jefatura-transcript pre {
+  background: #f8fbfd;
+  border: 1px solid #e6eef4;
+  border-radius: 10px;
+  color: #43586b;
+  font-family: inherit;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  margin: 0.7rem 0 0;
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 0.9rem 1rem;
+  white-space: pre-wrap;
+}
+
+.jefatura-media {
+  background: #f8fbfd;
+  border: 1px solid #e6eef4;
+  border-radius: 10px;
+  padding: 0.8rem;
+}
+
+.jefatura-media audio {
+  display: block;
+  width: 100%;
+}
+
+.jefatura-media video {
+  display: block;
+  max-height: 360px;
+  max-width: 100%;
+}
+
+.jefatura-decision {
+  background: #f6fafc;
+  border: 1px solid #cfe1ea;
+  border-radius: 14px;
+  margin-top: 1rem;
+  padding: 1.1rem 1.2rem;
+}
+
+@media (max-width: 767.98px) {
+  .jefatura-card__header,
+  .jefatura-panel__header {
+    flex-direction: column;
+  }
+
+  .jefatura-card__badges {
+    width: 100%;
+  }
+
+  .jefatura-panel__header .btn {
+    width: 100%;
+  }
+
+  .jefatura-data-grid {
+    grid-template-columns: 1fr;
+  }
+}
