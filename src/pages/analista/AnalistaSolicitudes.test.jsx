@@ -29,7 +29,16 @@ describe('AnalistaSolicitudes', () => {
     );
 
     expect(await screen.findByText(/Solicitudes de evaluacion/i)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Pendiente/i }));
+    const botonFiltros = screen.getByRole('button', { name: /^Filtros$/i });
+    expect(botonFiltros).toHaveAttribute('aria-expanded', 'false');
+    await user.click(botonFiltros);
+    expect(botonFiltros).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: /Todas/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Pendientes/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Finalizadas/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Rechazado por Jefatura/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Pendientes/ }));
+    expect(botonFiltros).toHaveAttribute('aria-expanded', 'false');
     expect(screen.getByRole('link', { name: /Nueva solicitud/i })).toHaveAttribute('href', '/analista/nueva-solicitud');
   });
 
