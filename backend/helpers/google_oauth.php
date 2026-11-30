@@ -149,7 +149,7 @@ function obtenerTokenGoogle(PDO $pdo, int $idEvaluador, array $config): array
     $consulta->execute([':idUsuario' => $idEvaluador]);
     $fila = $consulta->fetch();
     if (!$fila) {
-        throw new RuntimeException('Conecta primero tu cuenta profesional de Google.');
+        throw new RuntimeException('Conecta primero la cuenta Google desde la que enviaras la invitacion.');
     }
 
     $refreshToken = descifrarTokenGoogle((string) $fila['refreshTokenCifrado'], $config['encryptionKey']);
@@ -173,25 +173,21 @@ function obtenerTokenGoogle(PDO $pdo, int $idEvaluador, array $config): array
 function enviarInvitacionGoogle(
     PDO $pdo,
     int $idEvaluador,
-    string $correoEvaluador,
     string $correoPostulante,
-    string $nombrePostulante,
     string $enlaceMeet,
     array $config
 ): void {
     $google = obtenerTokenGoogle($pdo, $idEvaluador, $config);
-    if (strcasecmp($google['correo'], $correoEvaluador) !== 0) {
-        throw new RuntimeException('La cuenta Google conectada no coincide con el correo profesional del Evaluador.');
-    }
 
-    $asunto = 'Invitacion a entrevista laboral - AquaSeleccion';
-    $cuerpo = "Hola {$nombrePostulante},\r\n\r\n"
-        . "Te invitamos a una entrevista para el proceso de seleccion.\r\n"
-        . "Enlace de Google Meet: {$enlaceMeet}\r\n\r\n"
-        . "Saludos,\r\n{$correoEvaluador}";
+    $fechaHoraEnvio = (new DateTimeImmutable('now', new DateTimeZone('America/Santiago')))
+        ->format('d/m/Y H:i:s');
+    $asunto = 'Citación a entrevista psicolaboral - AquaSeleccion';
+    $cuerpo = "¡Has sido citado para la entrevista psicolaboral el {$fechaHoraEnvio} (hora de Chile)!\r\n\r\n"
+        . "Recuerda ser puntual, conectarte entre 5 y 10 minutos antes y contar con micrófono y cámara disponibles al momento de ingresar.\r\n\r\n"
+        . $enlaceMeet;
     $mensaje = 'To: ' . $correoPostulante . "\r\n"
-        . 'From: ' . $correoEvaluador . "\r\n"
-        . 'Reply-To: ' . $correoEvaluador . "\r\n"
+        . 'From: ' . $google['correo'] . "\r\n"
+        . 'Reply-To: ' . $google['correo'] . "\r\n"
         . 'Subject: =?UTF-8?B?' . base64_encode($asunto) . "?=\r\n"
         . "MIME-Version: 1.0\r\n"
         . "Content-Type: text/plain; charset=UTF-8\r\n"

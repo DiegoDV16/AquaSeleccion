@@ -57,12 +57,6 @@ try {
     }
 
     $pdo = obtenerConexion();
-    $usuario = $pdo->prepare('SELECT correo FROM usuario WHERE idUsuario = :idUsuario LIMIT 1');
-    $usuario->execute([':idUsuario' => (int) $sesion['id']]);
-    $correoProfesional = strtolower(trim((string) $usuario->fetchColumn()));
-    if ($correoProfesional === '' || !hash_equals($correoProfesional, $correoGoogle)) {
-        throw new RuntimeException('Conecta la cuenta Google que coincide con tu correo profesional del sistema.');
-    }
 
     $refreshToken = $tokens['refresh_token'] ?? null;
     if (!is_string($refreshToken) || $refreshToken === '') {

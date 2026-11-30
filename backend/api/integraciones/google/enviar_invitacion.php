@@ -31,12 +31,9 @@ try {
     $pdo = obtenerConexion();
     $consulta = $pdo->prepare(
         'SELECT c.correo AS correoPostulante,
-                TRIM(CONCAT(c.nombres, " ", c.apellidoPaterno)) AS nombrePostulante,
-        u.correo AS correoEvaluador,
-        s.estadoSolicitudEvaluacion
+                s.estadoSolicitudEvaluacion
            FROM solicitudevaluacion s
            INNER JOIN candidato c ON c.idCandidato = s.idCandidato
-           INNER JOIN usuario u ON u.idUsuario = s.idUsuario
           WHERE s.idSolicitudEvaluacion = :idSolicitud
             AND s.idUsuario = :idEvaluador
           LIMIT 1'
@@ -55,22 +52,16 @@ try {
     if (!filter_var($fila['correoPostulante'], FILTER_VALIDATE_EMAIL)) {
         responder(['ok' => false, 'mensaje' => 'El postulante no tiene un correo valido registrado.'], 409);
     }
-    if (!filter_var($fila['correoEvaluador'], FILTER_VALIDATE_EMAIL)) {
-        responder(['ok' => false, 'mensaje' => 'El Evaluador no tiene un correo profesional valido registrado.'], 409);
-    }
-
     $config = googleOAuthConfig();
     enviarInvitacionGoogle(
         $pdo,
         $idEvaluador,
-        (string) $fila['correoEvaluador'],
         (string) $fila['correoPostulante'],
-        (string) $fila['nombrePostulante'],
         $enlaceMeet,
         $config
     );
 
-    responder(['ok' => true, 'mensaje' => 'La invitacion fue enviada desde tu cuenta profesional de Google.']);
+    responder(['ok' => true, 'mensaje' => 'La invitacion fue enviada desde la cuenta de Google conectada.']);
 } catch (PDOException $e) {
     error_log('Error al preparar invitacion Meet: ' . $e->getMessage());
     responder(['ok' => false, 'mensaje' => 'No fue posible preparar la invitacion.'], 500);
