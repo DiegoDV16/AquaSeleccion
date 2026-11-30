@@ -3182,3 +3182,36 @@ padding-bottom: 1.25rem;
     max-width: 100%;
   }
 }
+
+/* Analista: contenedores del detalle de solicitud */
+.detalle-card {
+  border: 1px solid #dce7ef;
+  box-shadow: 0 3px 12px rgba(14, 58, 93, 0.04);
+  overflow: hidden;
+}
+
+.detalle-card .card-header {
+  background: #f7fafc;
+  border-bottom: 1px solid #e3edf3;
+  color: #0e3a5d;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  padding: 0.8rem 1rem;
+}
+
+.detalle-card .card-body {
+  padding: 1rem 1.05rem;
+}
+
+.detalle-card .ficha-dato {
+  padding: 0.5rem 0;
+}
+
+.detalle-card .ficha-dato:first-child {
+  padding-top: 0;
+}
+
+.detalle-card .ficha-dato:last-child {
+  padding-bottom: 0;
+}

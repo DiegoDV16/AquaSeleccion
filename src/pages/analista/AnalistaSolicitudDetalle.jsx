@@ -237,97 +237,97 @@ export default function AnalistaSolicitudDetalle() {
         </div>
 
         <div className="col-lg-8">
-          <div className="aqua-card">
-            <div className="card-header">
-              <i className="bi bi-clipboard2-data me-2" aria-hidden="true" />
-              Datos de la solicitud
+          <div className="row g-3">
+            <div className="col-md-6">
+              <section className="aqua-card h-100 detalle-card">
+                <div className="card-header">
+                  <i className="bi bi-clipboard2-data me-2" aria-hidden="true" />
+                  Resumen
+                </div>
+                <div className="card-body">
+                  <div className="ficha-dato">
+                    <span>Código</span>
+                    <span className="ficha-dato-valor">{codigo}</span>
+                  </div>
+                  <div className="ficha-dato">
+                    <span>Estado</span>
+                    <span className="ficha-dato-valor">
+                      <EstadoBadge estado={solicitud.estado} />
+                    </span>
+                  </div>
+                  <div className="ficha-dato">
+                    <span>Prioridad</span>
+                    <span className="ficha-dato-valor">
+                      <span className={`badge badge-estado ${prioridad.clase}`}>{prioridad.nombre}</span>
+                    </span>
+                  </div>
+                </div>
+              </section>
             </div>
-            <div className="card-body">
-              <div className="row g-3">
-                <div className="col-md-6">
-                  <section className="ficha-seccion mt-0 h-100">
-                    <div className="ficha-seccion-titulo">
-                      <i className="bi bi-clipboard2-data" aria-hidden="true" />
-                      Resumen
-                    </div>
-                    <div className="ficha-dato">
-                      <span>Código</span>
-                      <span className="ficha-dato-valor">{codigo}</span>
-                    </div>
-                    <div className="ficha-dato">
-                      <span>Estado</span>
-                      <span className="ficha-dato-valor">
-                        <EstadoBadge estado={solicitud.estado} />
-                      </span>
-                    </div>
-                    <div className="ficha-dato">
-                      <span>Prioridad</span>
-                      <span className="ficha-dato-valor">
-                        <span className={`badge badge-estado ${prioridad.clase}`}>{prioridad.nombre}</span>
-                      </span>
-                    </div>
-                  </section>
-                </div>
 
-                <div className="col-md-6">
-                  <section className="ficha-seccion mt-0 h-100">
-                    <div className="ficha-seccion-titulo">
-                      <i className="bi bi-calendar3" aria-hidden="true" />
-                      Fechas
-                    </div>
-                    <div className="ficha-dato">
-                      <span>Fecha de solicitud</span>
-                      <span className="ficha-dato-valor">{formatearFecha(solicitud.fechaSolicitud)}</span>
-                    </div>
-                    <div className="ficha-dato">
-                      <span>Fecha de asignación</span>
-                      <span className="ficha-dato-valor">{formatearFecha(solicitud.fechaAsignacion)}</span>
-                    </div>
-                  </section>
+            <div className="col-md-6">
+              <section className="aqua-card h-100 detalle-card">
+                <div className="card-header">
+                  <i className="bi bi-calendar3 me-2" aria-hidden="true" />
+                  Fechas
                 </div>
+                <div className="card-body">
+                  <div className="ficha-dato">
+                    <span>Fecha de solicitud</span>
+                    <span className="ficha-dato-valor">{formatearFecha(solicitud.fechaSolicitud)}</span>
+                  </div>
+                  <div className="ficha-dato">
+                    <span>Fecha de asignación</span>
+                    <span className="ficha-dato-valor">{formatearFecha(solicitud.fechaAsignacion)}</span>
+                  </div>
+                </div>
+              </section>
+            </div>
 
-                <div className="col-12">
-                  <section className="ficha-seccion mt-0">
-                    <div className="ficha-seccion-titulo">
-                      <i className="bi bi-person-badge" aria-hidden="true" />
-                      Asignación
-                    </div>
-                    <div className="ficha-dato">
-                      <span>Evaluador responsable</span>
-                      <span className="ficha-dato-valor">
-                        {solicitud.evaluador ? (
-                          <>
-                            <span className="d-block">{solicitud.evaluador.nombre}</span>
-                            <span className="d-block text-muted-aqua" style={{ fontSize: '0.76rem' }}>
-                              {solicitud.evaluador.correo}
-                            </span>
-                          </>
-                        ) : (
-                          'Sin asignar'
-                        )}
-                      </span>
-                    </div>
-                    <div className="ficha-dato">
-                      <span>Cargo</span>
-                      <span className="ficha-dato-valor">
-                        {candidato.cargo} · {candidato.familiaCargo}
-                      </span>
-                    </div>
-                  </section>
+            <div className="col-12">
+              <section className="aqua-card detalle-card">
+                <div className="card-header">
+                  <i className="bi bi-person-badge me-2" aria-hidden="true" />
+                  Asignación
                 </div>
+                <div className="card-body">
+                  <div className="ficha-dato">
+                    <span>Evaluador responsable</span>
+                    <span className="ficha-dato-valor">
+                      {solicitud.evaluador ? (
+                        <>
+                          <span className="d-block">{solicitud.evaluador.nombre}</span>
+                          <span className="d-block text-muted-aqua" style={{ fontSize: '0.76rem' }}>
+                            {solicitud.evaluador.correo}
+                          </span>
+                        </>
+                      ) : (
+                        'Sin asignar'
+                      )}
+                    </span>
+                  </div>
+                  <div className="ficha-dato">
+                    <span>Cargo</span>
+                    <span className="ficha-dato-valor">
+                      {candidato.cargo} · {candidato.familiaCargo}
+                    </span>
+                  </div>
+                </div>
+              </section>
+            </div>
 
-                <div className="col-12">
-                  <section className="ficha-seccion mt-0">
-                    <div className="ficha-seccion-titulo">
-                      <i className="bi bi-chat-left-text" aria-hidden="true" />
-                      Observaciones
-                    </div>
-                    <p className="text-muted-aqua small mb-0">
-                      {solicitud.observaciones || 'Sin observaciones.'}
-                    </p>
-                  </section>
+            <div className="col-12">
+              <section className="aqua-card detalle-card">
+                <div className="card-header">
+                  <i className="bi bi-chat-left-text me-2" aria-hidden="true" />
+                  Observaciones
                 </div>
-              </div>
+                <div className="card-body">
+                  <p className="text-muted-aqua small mb-0">
+                    {solicitud.observaciones || 'Sin observaciones.'}
+                  </p>
+                </div>
+              </section>
             </div>
           </div>
 
