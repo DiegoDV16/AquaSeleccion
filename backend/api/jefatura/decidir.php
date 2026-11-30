@@ -33,16 +33,21 @@ try {
     $consulta = $pdo->prepare(
         'SELECT s.idCandidato,
                 s.estadoSolicitudEvaluacion,
+                s.fechaSolicitud,
+                s.fechaAsignacion,
                 c.idCargo,
                 c.idUsuario AS idUsuarioCandidato,
                 c.nombres,
                 c.apellidoPaterno,
                 c.apellidoMaterno,
                 c.correo,
-                ca.cargo
+                c.telefono,
+                ca.cargo,
+                fc.familiaCargo
            FROM solicitudevaluacion s
            INNER JOIN candidato c ON c.idCandidato = s.idCandidato
            INNER JOIN cargo ca ON ca.idCargo = c.idCargo
+           INNER JOIN familiacargo fc ON fc.idFamiliaCargo = ca.idFamiliaCargo
           WHERE s.idSolicitudEvaluacion = :idSolicitud
           FOR UPDATE'
     );
@@ -98,9 +103,13 @@ try {
         ])));
 
         notificarDecisionJefatura([
+            'idSolicitud' => (int) $idSolicitud,
             'correo' => (string) ($fila['correo'] ?? ''),
+            'telefono' => (string) ($fila['telefono'] ?? ''),
             'nombre' => $nombreCandidato,
             'cargo' => (string) ($fila['cargo'] ?? ''),
+            'familia' => (string) ($fila['familiaCargo'] ?? ''),
+            'fecha' => date('d-m-Y'),
             'aceptado' => $decision === 'aceptar',
         ]);
     } catch (Throwable $errorCorreo) {
