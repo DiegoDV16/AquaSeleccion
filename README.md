@@ -29,6 +29,7 @@ El proyecto es un monolito con frontend SPA en React y backend PHP sobre MySQL. 
 ### Módulo Jefatura
 - Bandeja de evaluaciones remitidas directamente por el Evaluador para aceptar o rechazar definitivamente.
 - Resumen ejecutivo generado con IA para ordenar evidencia, brechas y puntos a verificar; no recomienda la decisión.
+- Correo automático al postulante con el resultado final de aceptación o rechazo.
 - Panel de resoluciones con indicadores globales y evaluaciones finalizadas por evaluador.
 - Consulta de usuarios del sistema en modo solo lectura.
 - Historial y auditoría con filtros y exportación CSV, sin permisos de modificación.
@@ -211,6 +212,26 @@ npm run dev
 - No se crea una reunión automáticamente: el Evaluador pega el enlace de Google Meet que generó y lo envía por Gmail OAuth. Se solicita solo `gmail.send`, `openid` y `email`; la cuenta Google debe coincidir con el correo profesional del usuario.
 - Para conectar Gmail, habilita Gmail API en Google Cloud, configura la pantalla OAuth y crea un cliente OAuth de tipo aplicación web. Registra como URI de redirección `http://localhost/AquaSeleccion/backend/api/integraciones/google/callback.php`. Copia `backend/config/google_oauth.example.php` como `backend/config/google_oauth.local.php`, completa el Client ID, Client Secret y URI, y genera una clave de cifrado Base64 de 32 bytes con `php -r "echo base64_encode(random_bytes(32));"`. El archivo local coincide con `*.local` en `.gitignore`; nunca lo subas al repositorio.
 - Google puede exigir usuarios de prueba, verificación OAuth o aprobación administrativa de Workspace. No compartas secretos OAuth en el chat. Antes de usar datos reales o desplegar, revisa las condiciones de tratamiento, retención y residencia de datos con la organización.
+
+### Configuración del correo de resultado
+
+El correo se envía desde PHP con Resend cuando Jefatura acepta o rechaza al postulante.
+
+1. Copiar la plantilla:
+
+```bash
+cp backend/config/resend.example.php backend/config/resend.php
+```
+
+2. Configurar `api_key`, `from` y, para pruebas, `test_recipient`:
+
+```php
+'test_recipient' => 'prueba.drive.ac@gmail.com',
+```
+
+3. En producción, dejar `test_recipient` vacío para enviar al correo real del postulante.
+
+La plantilla está en `backend/templates/emails/decision_jefatura.php`. Si el correo falla, la decisión igual queda registrada.
 
 ### Cómo revisar el flujo en local
 
