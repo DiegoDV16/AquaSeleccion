@@ -43,7 +43,7 @@ export const MENU_POR_ROL = {
     {
       titulo: 'Supervision',
       items: [
-        { to: '/jefatura/resoluciones', label: 'Postulantes', icono: 'people-fill' },
+        { to: '/jefatura/resoluciones', label: 'Postulantes', icono: 'person-lines-fill' },
         { to: '/admin/usuarios', label: 'Usuarios', icono: 'people' },
         { to: '/admin/historial', label: 'Historial y auditoria', icono: 'clock-history' },
       ],
