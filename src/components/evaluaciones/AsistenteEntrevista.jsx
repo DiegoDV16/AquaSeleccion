@@ -108,7 +108,12 @@ export default function AsistenteEntrevista({
 
     setProcesando('');
     if (!respuesta?.ok) {
-      setError(respuesta?.mensaje ?? 'No se pudo transcribir el audio.');
+      const mensajeError = respuesta?.mensaje ?? 'No se pudo transcribir el audio.';
+      setError(
+        /permisos/i.test(mensajeError)
+          ? 'La sesión activa no corresponde a un Evaluador. Cierra sesión en todas las pestañas e ingresa nuevamente con la cuenta de Evaluador.'
+          : mensajeError,
+      );
       return;
     }
 
