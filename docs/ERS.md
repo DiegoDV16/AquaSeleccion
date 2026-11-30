@@ -203,7 +203,7 @@ npm test -- --run
 
 ```text
 Test Files  31 passed (31)
-Tests       102 passed (102)
+Tests       103 passed (103)
 ```
 
 **Archivos principales:**
