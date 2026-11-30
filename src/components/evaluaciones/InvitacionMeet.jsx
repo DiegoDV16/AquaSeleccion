@@ -97,7 +97,7 @@ export default function InvitacionMeet({ idSolicitud, correoPostulante, deshabil
       <p className="small mb-3">
         {estado.conectado
           ? <>Cuenta conectada: <strong>{estado.correo}</strong></>
-          : 'Conecta tu cuenta profesional de Google para enviar la invitacion.'}
+          : 'Conecta la cuenta Google desde la que enviarás la invitacion.'}
       </p>
       <div className="row g-2 align-items-end">
         <div className="col-md-8">
@@ -132,7 +132,7 @@ export default function InvitacionMeet({ idSolicitud, correoPostulante, deshabil
         </div>
       </div>
       <div className="form-text mt-2">
-        La aplicacion envia el correo desde la cuenta de Google vinculada al Evaluador. No crea una reunion por si sola.
+        El correo se envia desde la cuenta Google conectada; las respuestas llegaran a esa cuenta. No crea una reunion por si sola.
       </div>
     </section>
   );
