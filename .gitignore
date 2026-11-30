@@ -16,4 +16,5 @@ npm-debug.log*
 backend/uploads/**
 !backend/uploads/**/
 !backend/uploads/**/.htaccess
-!backend/uploads/**/.gitkeep/backend/config/resend.php
+!backend/uploads/**/.gitkeep
+/backend/config/resend.php
