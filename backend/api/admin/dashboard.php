@@ -37,15 +37,22 @@ try {
         'en_proceso' => 0,
         'finalizada' => 0,
     ];
+    $totalSolicitudes = 0;
 
     foreach ($porEstadoRaw as $fila) {
         $clave = (string) $fila['estado'];
-        if (array_key_exists($clave, $conteosEstado)) {
-            $conteosEstado[$clave] = (int) $fila['total'];
+        $totalEstado = (int) $fila['total'];
+        $totalSolicitudes += $totalEstado;
+
+        if (in_array($clave, ['pendiente', 'pendiente_analista', 'pendiente_jefatura'], true)) {
+            $conteosEstado['pendiente'] += $totalEstado;
+        } elseif (in_array($clave, ['finalizada', 'seleccionado', 'rechazado', 'rechazada_analista'], true)) {
+            $conteosEstado['finalizada'] += $totalEstado;
+        } else {
+            $conteosEstado['en_proceso'] += $totalEstado;
         }
     }
 
-    $totalSolicitudes = array_sum($conteosEstado);
     $finalizadas = $conteosEstado['finalizada'];
     $pendientes = $conteosEstado['pendiente'];
 
