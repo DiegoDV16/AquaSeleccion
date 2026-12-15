@@ -204,3 +204,117 @@ function enviarInvitacionGoogle(
         ]
     );
 }
+
+function crearEventoMeetGoogle(PDO $pdo, int $idEvaluador, array $datos, array $config): array
+{
+    $google = obtenerTokenGoogle($pdo, $idEvaluador, $config);
+    $inicio = new DateTimeImmutable(
+        $datos['fecha'] . ' ' . $datos['hora'],
+        new DateTimeZone('America/Santiago')
+    );
+    $fin = $inicio->modify('+60 minutes');
+
+    $asistentes = [];
+    foreach (array_unique(array_filter([
+        trim((string) ($datos['correoPostulante'] ?? '')),
+        trim((string) ($datos['correoEvaluador'] ?? '')),
+    ])) as $correo) {
+        if (filter_var($correo, FILTER_VALIDATE_EMAIL)) {
+            $asistentes[] = ['email' => $correo];
+        }
+    }
+
+    $evento = [
+        'summary' => 'Evaluacion psicolaboral - ' . (string) ($datos['candidato'] ?? 'Postulante'),
+        'description' => (string) ($datos['descripcion'] ?? 'Entrevista psicologica laboral.'),
+        'start' => ['dateTime' => $inicio->format('c'), 'timeZone' => 'America/Santiago'],
+        'end' => ['dateTime' => $fin->format('c'), 'timeZone' => 'America/Santiago'],
+        'attendees' => $asistentes,
+        'conferenceData' => [
+            'createRequest' => [
+                'requestId' => 'aqua-' . bin2hex(random_bytes(12)),
+                'conferenceSolutionKey' => ['type' => 'hangoutsMeet'],
+            ],
+        ],
+    ];
+
+    $respuesta = googleOAuthRequest(
+        'https://www.googleapis.com/calendar/v3/calendars/primary/events?conferenceDataVersion=1&sendUpdates=all',
+        'POST',
+        $evento,
+        [
+            'Authorization: Bearer ' . $google['token'],
+            'Content-Type: application/json',
+        ]
+    );
+
+    return normalizarEventoGoogle($respuesta, $inicio->format('Y-m-d'), $inicio->format('H:i'));
+}
+
+function actualizarEventoMeetGoogle(
+    PDO $pdo,
+    int $idEvaluador,
+    string $idEvento,
+    array $datos,
+    array $config
+): array {
+    $google = obtenerTokenGoogle($pdo, $idEvaluador, $config);
+    $inicio = new DateTimeImmutable(
+        $datos['fecha'] . ' ' . $datos['hora'],
+        new DateTimeZone('America/Santiago')
+    );
+    $fin = $inicio->modify('+60 minutes');
+
+    $asistentes = [];
+    foreach (array_unique(array_filter([
+        trim((string) ($datos['correoPostulante'] ?? '')),
+        trim((string) ($datos['correoEvaluador'] ?? '')),
+    ])) as $correo) {
+        if (filter_var($correo, FILTER_VALIDATE_EMAIL)) {
+            $asistentes[] = ['email' => $correo];
+        }
+    }
+
+    $evento = [
+        'summary' => 'Evaluacion psicolaboral - ' . (string) ($datos['candidato'] ?? 'Postulante'),
+        'description' => (string) ($datos['descripcion'] ?? 'Entrevista psicologica laboral.'),
+        'start' => ['dateTime' => $inicio->format('c'), 'timeZone' => 'America/Santiago'],
+        'end' => ['dateTime' => $fin->format('c'), 'timeZone' => 'America/Santiago'],
+        'attendees' => $asistentes,
+    ];
+
+    $respuesta = googleOAuthRequest(
+        'https://www.googleapis.com/calendar/v3/calendars/primary/events/'
+            . rawurlencode($idEvento) . '?conferenceDataVersion=1&sendUpdates=all',
+        'PATCH',
+        $evento,
+        [
+            'Authorization: Bearer ' . $google['token'],
+            'Content-Type: application/json',
+        ]
+    );
+
+    return normalizarEventoGoogle($respuesta, $inicio->format('Y-m-d'), $inicio->format('H:i'));
+}
+
+function normalizarEventoGoogle(array $evento, string $fecha, string $hora): array
+{
+    $urlMeet = (string) ($evento['hangoutLink'] ?? '');
+
+    if ($urlMeet === '' && isset($evento['conferenceData']['entryPoints'])) {
+        foreach ($evento['conferenceData']['entryPoints'] as $punto) {
+            if (($punto['entryPointType'] ?? '') === 'video' && !empty($punto['uri'])) {
+                $urlMeet = (string) $punto['uri'];
+                break;
+            }
+        }
+    }
+
+    return [
+        'idEvento' => (string) ($evento['id'] ?? ''),
+        'urlMeet' => $urlMeet,
+        'htmlLink' => (string) ($evento['htmlLink'] ?? ''),
+        'fecha' => $fecha,
+        'hora' => $hora,
+    ];
+}

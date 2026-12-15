@@ -56,7 +56,7 @@ try {
         'client_id' => $config['clientId'],
         'redirect_uri' => $config['redirectUri'],
         'response_type' => 'code',
-        'scope' => 'openid email https://www.googleapis.com/auth/gmail.send',
+        'scope' => 'openid email https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/calendar.events',
         'access_type' => 'offline',
         'prompt' => 'consent',
         'include_granted_scopes' => 'true',
