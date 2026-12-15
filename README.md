@@ -189,6 +189,12 @@ mysql -u root aquaseleccion < backend/sql/2026-11-28_flujo_entrevista.sql
 mysql -u root aquaseleccion < backend/sql/2026-12-15_google_oauth_state.sql
 ```
 
+9c. Crear la base de trabajadores internos y cargar los registros ficticios:
+
+```bash
+mysql -u root aquaseleccion < backend/sql/2026-12-15_trabajadores.sql
+```
+
 10. Copiar la plantilla de conexión:
 
 ```bash

@@ -4,6 +4,7 @@ import PageHeader from '../../components/ui/PageHeader.jsx';
 import ConfirmacionModal from '../../components/ui/ConfirmacionModal.jsx';
 import TipoPostulacionBadge from '../../components/ui/TipoPostulacionBadge.jsx';
 import VisorCvModal from '../../components/ui/VisorCvModal.jsx';
+import BuscadorTrabajador from '../../components/candidatos/BuscadorTrabajador.jsx';
 import { actualizarCandidato, crearCandidato, listarCandidatos } from '../../services/candidatosApi.js';
 import { listarFamiliasCargos } from '../../services/catalogosApi.js';
 import { filtrarCandidatos } from './filtros.js';
@@ -66,6 +67,7 @@ export default function AnalistaCandidatos() {
   const [errorFormulario, setErrorFormulario] = useState('');
   const [guardando, setGuardando] = useState(false);
   const [cv, setCv] = useState(null);
+  const [trabajador, setTrabajador] = useState(null);
   const inputCvRef = useRef(null);
 
   const cargarCandidatos = useCallback(async () => {
@@ -126,6 +128,7 @@ export default function AnalistaCandidatos() {
     setErrorFormulario('');
     setMensaje('');
     setCv(null);
+    setTrabajador(null);
     if (inputCvRef.current) inputCvRef.current.value = '';
     setModalAbierto(true);
   }
@@ -147,6 +150,7 @@ export default function AnalistaCandidatos() {
     setErrorFormulario('');
     setMensaje('');
     setCv(null);
+    setTrabajador(null);
     if (inputCvRef.current) inputCvRef.current.value = '';
     setModalAbierto(true);
   }
@@ -155,6 +159,7 @@ export default function AnalistaCandidatos() {
     if (guardando) return;
     setModalAbierto(false);
     setCv(null);
+    setTrabajador(null);
     if (inputCvRef.current) inputCvRef.current.value = '';
   }
 
@@ -211,26 +216,30 @@ export default function AnalistaCandidatos() {
 
   function validarFormulario() {
     const nuevosErrores = {};
-    const nombres = formulario.nombres.trim();
-    const apellidoPaterno = formulario.apellidoPaterno.trim();
-    const apellidoMaterno = formulario.apellidoMaterno.trim();
-    const correo = formulario.correo.trim();
-    const telefono = formulario.telefono.trim();
+    if (!formulario.id) {
+      if (!trabajador?.idTrabajador) nuevosErrores.idTrabajador = 'Busca y selecciona un trabajador.';
+    } else {
+      const nombres = formulario.nombres.trim();
+      const apellidoPaterno = formulario.apellidoPaterno.trim();
+      const apellidoMaterno = formulario.apellidoMaterno.trim();
+      const correo = formulario.correo.trim();
+      const telefono = formulario.telefono.trim();
 
-    if (!nombres) nuevosErrores.nombres = 'Ingresa los nombres del candidato.';
-    else if (nombres.length > 50) nuevosErrores.nombres = 'Maximo 50 caracteres.';
+      if (!nombres) nuevosErrores.nombres = 'Ingresa los nombres del candidato.';
+      else if (nombres.length > 50) nuevosErrores.nombres = 'Maximo 50 caracteres.';
 
-    if (!apellidoPaterno) nuevosErrores.apellidoPaterno = 'Ingresa el apellido paterno.';
-    else if (apellidoPaterno.length > 25) nuevosErrores.apellidoPaterno = 'Maximo 25 caracteres.';
+      if (!apellidoPaterno) nuevosErrores.apellidoPaterno = 'Ingresa el apellido paterno.';
+      else if (apellidoPaterno.length > 25) nuevosErrores.apellidoPaterno = 'Maximo 25 caracteres.';
 
-    if (!apellidoMaterno) nuevosErrores.apellidoMaterno = 'Ingresa el apellido materno.';
-    else if (apellidoMaterno.length > 25) nuevosErrores.apellidoMaterno = 'Maximo 25 caracteres.';
+      if (!apellidoMaterno) nuevosErrores.apellidoMaterno = 'Ingresa el apellido materno.';
+      else if (apellidoMaterno.length > 25) nuevosErrores.apellidoMaterno = 'Maximo 25 caracteres.';
 
-    if (!correo || !CORREO_VALIDO.test(correo)) nuevosErrores.correo = 'Ingresa un correo valido.';
-    else if (correo.length > 50) nuevosErrores.correo = 'Maximo 50 caracteres.';
+      if (!correo || !CORREO_VALIDO.test(correo)) nuevosErrores.correo = 'Ingresa un correo valido.';
+      else if (correo.length > 50) nuevosErrores.correo = 'Maximo 50 caracteres.';
 
-    if (!telefono) nuevosErrores.telefono = 'Ingresa un telefono de contacto.';
-    else if (telefono.length > 15) nuevosErrores.telefono = 'Maximo 15 caracteres.';
+      if (!telefono) nuevosErrores.telefono = 'Ingresa un telefono de contacto.';
+      else if (telefono.length > 15) nuevosErrores.telefono = 'Maximo 15 caracteres.';
+    }
 
     if (!formulario.idFamiliaCargo) nuevosErrores.idFamiliaCargo = 'Selecciona la familia de cargo.';
     if (!formulario.idCargo) nuevosErrores.idCargo = 'Selecciona el cargo al que postula.';
@@ -262,19 +271,28 @@ export default function AnalistaCandidatos() {
 
     const esEdicion = Boolean(formulario.id);
 
-    const datos = {
-      nombres: formulario.nombres.trim(),
-      apellidoPaterno: formulario.apellidoPaterno.trim(),
-      apellidoMaterno: formulario.apellidoMaterno.trim(),
-      correo: formulario.correo.trim(),
-      telefono: formulario.telefono.trim(),
-      idFamiliaCargo: Number(formulario.idFamiliaCargo),
-      idCargo: Number(formulario.idCargo),
-      observaciones: formulario.observaciones.trim(),
-      curriculumCv: esEdicion ? undefined : cv,
-    };
+    const datos = esEdicion
+      ? {
+          nombres: formulario.nombres.trim(),
+          apellidoPaterno: formulario.apellidoPaterno.trim(),
+          apellidoMaterno: formulario.apellidoMaterno.trim(),
+          correo: formulario.correo.trim(),
+          telefono: formulario.telefono.trim(),
+          idFamiliaCargo: Number(formulario.idFamiliaCargo),
+          idCargo: Number(formulario.idCargo),
+          observaciones: formulario.observaciones.trim(),
+        }
+      : {
+          idTrabajador: trabajador.idTrabajador,
+          idFamiliaCargo: Number(formulario.idFamiliaCargo),
+          idCargo: Number(formulario.idCargo),
+          observaciones: formulario.observaciones.trim(),
+          curriculumCv: cv,
+        };
 
-    const nombre = `${datos.nombres} ${datos.apellidoPaterno}`.trim();
+    const nombre = esEdicion
+      ? `${datos.nombres} ${datos.apellidoPaterno}`.trim()
+      : trabajador.nombreCompleto;
     const cargo =
       cargosDisponibles.find((item) => item.id === datos.idCargo)?.nombre ?? 'el cargo seleccionado';
 
@@ -775,6 +793,33 @@ export default function AnalistaCandidatos() {
                       </div>
                     )}
 
+                    {!formulario.id && (
+                      <section className="aqua-form-section">
+                        <div className="analista-section-head">
+                          <span className="analista-section-icon">
+                            <i className="bi bi-person-badge" aria-hidden="true" />
+                          </span>
+                          <div>
+                            <h3>Trabajador postulante</h3>
+                            <p>Busca por nombre, RUT, correo, cargo actual o familia y selecciona al trabajador.</p>
+                          </div>
+                        </div>
+
+                        <BuscadorTrabajador
+                          seleccionado={trabajador}
+                          onSeleccionar={(seleccionado) => {
+                            setTrabajador(seleccionado);
+                            setErrores((actual) => ({ ...actual, idTrabajador: undefined }));
+                          }}
+                          deshabilitado={guardando}
+                        />
+                        {errores.idTrabajador && (
+                          <div className="invalid-feedback d-block">{errores.idTrabajador}</div>
+                        )}
+                      </section>
+                    )}
+
+                    {formulario.id && (
                     <section className="aqua-form-section">
                       <div className="analista-section-head">
                         <span className="analista-section-icon">
@@ -895,6 +940,8 @@ export default function AnalistaCandidatos() {
                       </div>
                       </div>
                     </section>
+                    )}
+
 
                     <section className="aqua-form-section">
                       <div className="analista-section-head">

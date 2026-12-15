@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
+import BuscadorTrabajador from './BuscadorTrabajador.jsx';
 import ConfirmacionModal from '../../components/ui/ConfirmacionModal.jsx';
 import { crearCandidato } from '../../services/candidatosApi.js';
 import { listarFamiliasCargos } from '../../services/catalogosApi.js';
-
-const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function fechaHoyLocal() {
   const hoy = new Date();
@@ -15,11 +14,6 @@ function fechaHoyLocal() {
 }
 
 const FORMULARIO_INICIAL = {
-  nombres: '',
-  apellidoPaterno: '',
-  apellidoMaterno: '',
-  correo: '',
-  telefono: '',
   idFamiliaCargo: '',
   idCargo: '',
   observaciones: '',
@@ -41,6 +35,7 @@ export default function PostulacionInternaModal({ visible, onCerrar, onGuardado 
   const [errorFormulario, setErrorFormulario] = useState('');
   const [guardando, setGuardando] = useState(false);
   const [cv, setCv] = useState(null);
+  const [trabajador, setTrabajador] = useState(null);
   const [confirmacion, setConfirmacion] = useState(null);
   const inputCvRef = useRef(null);
 
@@ -123,26 +118,8 @@ export default function PostulacionInternaModal({ visible, onCerrar, onGuardado 
 
   function validarFormulario() {
     const nuevosErrores = {};
-    const nombres = formulario.nombres.trim();
-    const apellidoPaterno = formulario.apellidoPaterno.trim();
-    const apellidoMaterno = formulario.apellidoMaterno.trim();
-    const correo = formulario.correo.trim();
-    const telefono = formulario.telefono.trim();
 
-    if (!nombres) nuevosErrores.nombres = 'Ingresa los nombres del colaborador.';
-    else if (nombres.length > 50) nuevosErrores.nombres = 'Maximo 50 caracteres.';
-
-    if (!apellidoPaterno) nuevosErrores.apellidoPaterno = 'Ingresa el apellido paterno.';
-    else if (apellidoPaterno.length > 25) nuevosErrores.apellidoPaterno = 'Maximo 25 caracteres.';
-
-    if (!apellidoMaterno) nuevosErrores.apellidoMaterno = 'Ingresa el apellido materno.';
-    else if (apellidoMaterno.length > 25) nuevosErrores.apellidoMaterno = 'Maximo 25 caracteres.';
-
-    if (!correo || !CORREO_VALIDO.test(correo)) nuevosErrores.correo = 'Ingresa un correo valido.';
-    else if (correo.length > 50) nuevosErrores.correo = 'Maximo 50 caracteres.';
-
-    if (!telefono) nuevosErrores.telefono = 'Ingresa un telefono de contacto.';
-    else if (telefono.length > 15) nuevosErrores.telefono = 'Maximo 15 caracteres.';
+    if (!trabajador?.idTrabajador) nuevosErrores.idTrabajador = 'Busca y selecciona un trabajador.';
 
     if (!formulario.idFamiliaCargo) nuevosErrores.idFamiliaCargo = 'Selecciona la familia de cargo.';
     if (!formulario.idCargo) nuevosErrores.idCargo = 'Selecciona el cargo al que postula.';
@@ -171,18 +148,14 @@ export default function PostulacionInternaModal({ visible, onCerrar, onGuardado 
     setErrorFormulario('');
 
     const datos = {
-      nombres: formulario.nombres.trim(),
-      apellidoPaterno: formulario.apellidoPaterno.trim(),
-      apellidoMaterno: formulario.apellidoMaterno.trim(),
-      correo: formulario.correo.trim(),
-      telefono: formulario.telefono.trim(),
+      idTrabajador: trabajador.idTrabajador,
       idFamiliaCargo: Number(formulario.idFamiliaCargo),
       idCargo: Number(formulario.idCargo),
       observaciones: formulario.observaciones.trim(),
       curriculumCv: cv,
     };
 
-    const nombre = `${datos.nombres} ${datos.apellidoPaterno}`.trim();
+    const nombre = trabajador.nombreCompleto;
     const cargo =
       cargosDisponibles.find((item) => item.id === datos.idCargo)?.nombre ?? 'el cargo seleccionado';
 
@@ -209,6 +182,7 @@ export default function PostulacionInternaModal({ visible, onCerrar, onGuardado 
     setErrores({});
     setErrorFormulario('');
     setCv(null);
+    setTrabajador(null);
     if (inputCvRef.current) inputCvRef.current.value = '';
   }
 
@@ -291,122 +265,25 @@ export default function PostulacionInternaModal({ visible, onCerrar, onGuardado 
                     <section className="aqua-form-section">
                       <div className="analista-section-head">
                         <span className="analista-section-icon">
-                          <i className="bi bi-person" aria-hidden="true" />
+                          <i className="bi bi-person-badge" aria-hidden="true" />
                         </span>
                         <div>
-                          <h3>Datos del colaborador</h3>
-                          <p>Ingresa los datos personales del colaborador que postula.</p>
+                          <h3>Trabajador postulante</h3>
+                          <p>Busca por nombre, RUT, correo, cargo actual o familia y selecciona al trabajador.</p>
                         </div>
                       </div>
 
-                      <div className="row g-3">
-                        <div className="col-md-6">
-                          <label className="form-label" htmlFor="admin-nombres">
-                            Nombres <span className="text-danger">*</span>
-                          </label>
-                          <input
-                            type="text"
-                            className={`form-control ${errores.nombres ? 'is-invalid' : ''}`}
-                            id="admin-nombres"
-                            name="nombres"
-                            maxLength={50}
-                            value={formulario.nombres}
-                            onChange={actualizarCampo}
-                            required
-                          />
-                          {errores.nombres && <div className="invalid-feedback">{errores.nombres}</div>}
-                        </div>
-
-                        <div className="col-md-6">
-                          <label className="form-label" htmlFor="admin-apellidoPaterno">
-                            Apellido paterno <span className="text-danger">*</span>
-                          </label>
-                          <input
-                            type="text"
-                            className={`form-control ${errores.apellidoPaterno ? 'is-invalid' : ''}`}
-                            id="admin-apellidoPaterno"
-                            name="apellidoPaterno"
-                            maxLength={25}
-                            value={formulario.apellidoPaterno}
-                            onChange={actualizarCampo}
-                            required
-                          />
-                          {errores.apellidoPaterno && (
-                            <div className="invalid-feedback">{errores.apellidoPaterno}</div>
-                          )}
-                        </div>
-
-                        <div className="col-md-6">
-                          <label className="form-label" htmlFor="admin-apellidoMaterno">
-                            Apellido materno <span className="text-danger">*</span>
-                          </label>
-                          <input
-                            type="text"
-                            className={`form-control ${errores.apellidoMaterno ? 'is-invalid' : ''}`}
-                            id="admin-apellidoMaterno"
-                            name="apellidoMaterno"
-                            maxLength={25}
-                            value={formulario.apellidoMaterno}
-                            onChange={actualizarCampo}
-                            required
-                          />
-                          {errores.apellidoMaterno && (
-                            <div className="invalid-feedback">{errores.apellidoMaterno}</div>
-                          )}
-                        </div>
-
-                        <div className="col-md-6">
-                          <label className="form-label" htmlFor="admin-correo">
-                            Correo electronico <span className="text-danger">*</span>
-                          </label>
-                          <input
-                            type="email"
-                            className={`form-control ${errores.correo ? 'is-invalid' : ''}`}
-                            id="admin-correo"
-                            name="correo"
-                            maxLength={50}
-                            value={formulario.correo}
-                            onChange={actualizarCampo}
-                            required
-                          />
-                          {errores.correo && <div className="invalid-feedback">{errores.correo}</div>}
-                        </div>
-
-                        <div className="col-md-6">
-                          <label className="form-label" htmlFor="admin-telefono">
-                            Telefono <span className="text-danger">*</span>
-                          </label>
-                          <input
-                            type="tel"
-                            className={`form-control ${errores.telefono ? 'is-invalid' : ''}`}
-                            id="admin-telefono"
-                            name="telefono"
-                            maxLength={15}
-                            value={formulario.telefono}
-                            onChange={actualizarCampo}
-                            placeholder="+56 9 1234 5678"
-                            required
-                          />
-                          {errores.telefono && <div className="invalid-feedback">{errores.telefono}</div>}
-                        </div>
-
-                        <div className="col-md-6">
-                          <label className="form-label" htmlFor="admin-fecha_registro">
-                            Fecha de registro
-                          </label>
-                          <input
-                            type="date"
-                            className="form-control bg-light"
-                            id="admin-fecha_registro"
-                            name="fecha_registro"
-                            value={formulario.fecha_registro}
-                            readOnly
-                            aria-readonly="true"
-                            title="Fecha del sistema, no editable"
-                          />
-                          <div className="form-text">Se registra automaticamente con la fecha del sistema.</div>
-                        </div>
-                      </div>
+                      <BuscadorTrabajador
+                        seleccionado={trabajador}
+                        onSeleccionar={(seleccionado) => {
+                          setTrabajador(seleccionado);
+                          setErrores((actual) => ({ ...actual, idTrabajador: undefined }));
+                        }}
+                        deshabilitado={guardando}
+                      />
+                      {errores.idTrabajador && (
+                        <div className="invalid-feedback d-block">{errores.idTrabajador}</div>
+                      )}
                     </section>
 
                     <section className="aqua-form-section">

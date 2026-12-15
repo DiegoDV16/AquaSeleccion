@@ -25,7 +25,38 @@ if ($idUsuario <= 0) {
     responder(['ok' => false, 'mensaje' => 'No se pudo identificar al usuario de la sesion.'], 401);
 }
 
-$validacion = validarDatosCandidato($_POST);
+$idTrabajador = filter_var($_POST['idTrabajador'] ?? null, FILTER_VALIDATE_INT);
+$idTrabajador = $idTrabajador !== false && $idTrabajador > 0 ? (int) $idTrabajador : null;
+$datosEntrada = $_POST;
+
+if ($idTrabajador !== null) {
+    $pdoTrabajador = obtenerConexion();
+    $consultaTrabajador = $pdoTrabajador->prepare(
+        "SELECT nombres, apellidoPaterno, apellidoMaterno, correo, telefono
+           FROM trabajador
+          WHERE idTrabajador = :idTrabajador AND estado = 'activo'
+          LIMIT 1"
+    );
+    $consultaTrabajador->execute([':idTrabajador' => $idTrabajador]);
+    $trabajador = $consultaTrabajador->fetch();
+
+    if (!$trabajador) {
+        responder(['ok' => false, 'mensaje' => 'El trabajador seleccionado no existe o no esta activo.'], 404);
+    }
+
+    $datosEntrada = [
+        'nombres' => $trabajador['nombres'],
+        'apellidoPaterno' => $trabajador['apellidoPaterno'],
+        'apellidoMaterno' => $trabajador['apellidoMaterno'],
+        'correo' => $trabajador['correo'],
+        'telefono' => $trabajador['telefono'],
+        'idCargo' => $_POST['idCargo'] ?? null,
+        'idFamiliaCargo' => $_POST['idFamiliaCargo'] ?? null,
+        'observaciones' => $_POST['observaciones'] ?? '',
+    ];
+}
+
+$validacion = validarDatosCandidato($datosEntrada);
 
 if (!$validacion['ok']) {
     responder(['ok' => false, 'mensaje' => $validacion['mensaje']], 400);
@@ -45,13 +76,14 @@ try {
 
     $consulta = $pdo->prepare(
         'INSERT INTO candidato
-            (idUsuario, idCargo, nombres, apellidoPaterno, apellidoMaterno, correo, telefono, curriculumCv, fechaSolicitud, observaciones)
+            (idUsuario, idTrabajador, idCargo, nombres, apellidoPaterno, apellidoMaterno, correo, telefono, curriculumCv, fechaSolicitud, observaciones)
          VALUES
-            (:idUsuario, :idCargo, :nombres, :apellidoPaterno, :apellidoMaterno, :correo, :telefono, :curriculumCv, CURDATE(), :observaciones)'
+            (:idUsuario, :idTrabajador, :idCargo, :nombres, :apellidoPaterno, :apellidoMaterno, :correo, :telefono, :curriculumCv, CURDATE(), :observaciones)'
     );
 
     $consulta->execute([
         ':idUsuario' => $idUsuario,
+        ':idTrabajador' => $idTrabajador,
         ':idCargo' => $datos['idCargo'],
         ':nombres' => $datos['nombres'],
         ':apellidoPaterno' => $datos['apellidoPaterno'],
@@ -72,6 +104,7 @@ try {
         'ok' => true,
         'mensaje' => 'Postulacion interna registrada correctamente.',
         'idCandidato' => $idCandidato,
+        'idTrabajador' => $idTrabajador,
     ], 201);
 } catch (InvalidArgumentException $e) {
     eliminarCurriculum($rutaCv);

@@ -3522,6 +3522,109 @@ padding-bottom: 1.25rem;
   max-width: 100%;
 }
 
+.buscador-trabajador__resultados {
+  background: #fff;
+  border: 1px solid var(--aqua-border);
+  border-radius: 10px;
+  box-shadow: var(--aqua-shadow);
+  margin-top: 0.5rem;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.buscador-trabajador__opcion {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--aqua-border);
+  color: var(--aqua-ink);
+  display: flex;
+  gap: 0.65rem;
+  padding: 0.7rem 0.8rem;
+  text-align: left;
+  transition: background-color 0.15s ease;
+  width: 100%;
+}
+
+.buscador-trabajador__opcion:last-child {
+  border-bottom: 0;
+}
+
+.buscador-trabajador__opcion:hover,
+.buscador-trabajador__opcion:focus-visible {
+  background: var(--aqua-surface);
+  outline: none;
+}
+
+.buscador-trabajador__opcion-avatar {
+  align-items: center;
+  background: var(--aqua-primary);
+  border-radius: 50%;
+  color: #fff;
+  display: inline-flex;
+  flex: 0 0 34px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  height: 34px;
+  justify-content: center;
+  text-transform: uppercase;
+}
+
+.buscador-trabajador__opcion-texto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.buscador-trabajador__opcion-texto strong {
+  font-size: 0.82rem;
+}
+
+.buscador-trabajador__opcion-texto span {
+  color: var(--aqua-muted);
+  font-size: 0.72rem;
+  overflow-wrap: anywhere;
+}
+
+.buscador-trabajador__seleccionado {
+  align-items: center;
+  background: #f1f8f4;
+  border: 1px solid #bfdcc7;
+  border-radius: 10px;
+  display: flex;
+  gap: 0.7rem;
+  padding: 0.8rem;
+}
+
+.buscador-trabajador__icono {
+  align-items: center;
+  background: #dcefe1;
+  border-radius: 50%;
+  color: #216b35;
+  display: inline-flex;
+  flex: 0 0 38px;
+  font-size: 1rem;
+  height: 38px;
+  justify-content: center;
+}
+
+.buscador-trabajador__datos {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.buscador-trabajador__datos strong {
+  color: var(--aqua-primary-dark);
+  font-size: 0.88rem;
+}
+
+.buscador-trabajador__datos span {
+  color: var(--aqua-muted);
+  font-size: 0.74rem;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 767.98px) {
   .asistente-entrevista__header,
   .asistente-panel__head {
