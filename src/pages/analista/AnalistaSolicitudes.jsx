@@ -25,6 +25,8 @@ const FILTROS_INICIALES = {
   fechaDesde: '',
 };
 
+const POR_PAGINA = 5;
+
 /**
  * AnalistaSolicitudes
  * Listado de solicitudes registradas en MySQL con filtros por estado, texto,
@@ -44,6 +46,7 @@ export default function AnalistaSolicitudes() {
   const [candidatoCv, setCandidatoCv] = useState(null);
   const [solicitudAEliminar, setSolicitudAEliminar] = useState(null);
   const [eliminando, setEliminando] = useState(false);
+  const [pagina, setPagina] = useState(1);
 
   const cargarSolicitudes = useCallback(async () => {
     setCargando(true);
@@ -129,6 +132,19 @@ export default function AnalistaSolicitudes() {
   );
 
   const visibles = useMemo(() => filtrarSolicitudes(solicitudes, filtros), [solicitudes, filtros]);
+  const totalPaginas = Math.max(1, Math.ceil(visibles.length / POR_PAGINA));
+  const paginaActual = Math.min(pagina, totalPaginas);
+  const solicitudesPagina = visibles.slice((paginaActual - 1) * POR_PAGINA, paginaActual * POR_PAGINA);
+  const inicioPaginas = Math.max(1, Math.min(paginaActual - 2, totalPaginas - 4));
+  const paginasVisibles = Array.from({ length: Math.min(5, totalPaginas) }, (_, indice) => inicioPaginas + indice);
+
+  useEffect(() => {
+    setPagina(1);
+  }, [filtros]);
+
+  useEffect(() => {
+    if (pagina > totalPaginas) setPagina(totalPaginas);
+  }, [pagina, totalPaginas]);
 
   function actualizarFiltro(campo, valor) {
     setFiltros((actual) => ({ ...actual, [campo]: valor }));
@@ -343,7 +359,7 @@ export default function AnalistaSolicitudes() {
                 </tr>
               </thead>
               <tbody>
-                {visibles.map((solicitud) => {
+                {solicitudesPagina.map((solicitud) => {
                   const candidato = solicitud.candidato ?? {};
                   const prioridad = PRIORIDAD[solicitud.prioridad] ?? PRIORIDAD.normal;
 
@@ -431,6 +447,35 @@ export default function AnalistaSolicitudes() {
                 )}
               </tbody>
             </table>
+          </div>
+        )}
+
+        {!cargando && !error && visibles.length > 0 && (
+          <div className="card-footer d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+            <small className="text-muted-aqua">
+              Mostrando {(paginaActual - 1) * POR_PAGINA + 1}–{Math.min(paginaActual * POR_PAGINA, visibles.length)} de {visibles.length} solicitudes
+            </small>
+            <nav aria-label="Paginacion de solicitudes">
+              <ul className="pagination pagination-sm mb-0">
+                <li className={`page-item ${paginaActual === 1 ? 'disabled' : ''}`}>
+                  <button type="button" className="page-link" onClick={() => setPagina((actual) => Math.max(1, actual - 1))}>
+                    Anterior
+                  </button>
+                </li>
+                {paginasVisibles.map((numero) => (
+                  <li key={numero} className={`page-item ${paginaActual === numero ? 'active' : ''}`}>
+                    <button type="button" className="page-link" onClick={() => setPagina(numero)} aria-current={paginaActual === numero ? 'page' : undefined}>
+                      {numero}
+                    </button>
+                  </li>
+                ))}
+                <li className={`page-item ${paginaActual === totalPaginas ? 'disabled' : ''}`}>
+                  <button type="button" className="page-link" onClick={() => setPagina((actual) => Math.min(totalPaginas, actual + 1))}>
+                    Siguiente
+                  </button>
+                </li>
+              </ul>
+            </nav>
           </div>
         )}
       </div>

@@ -28,7 +28,6 @@ export const MENU_POR_ROL = {
       items: [
         { to: '/analista/candidatos', label: 'Candidatos', icono: 'person-vcard' },
         { to: '/analista/solicitudes', label: 'Solicitudes', icono: 'file-earmark-text' },
-        { to: '/analista/kanban', label: 'Tablero Kanban', icono: 'kanban' },
         { to: '/analista/nueva-solicitud', label: 'Nueva solicitud', icono: 'file-earmark-plus' },
       ],
     },

@@ -29,8 +29,11 @@ Rama de trabajo: `feature/spring-boot-rubrica`.
   - Notificación al Analista.
   - Asignación al Evaluador.
   - Resultado de Jefatura.
-- Tablero Kanban del Analista:
-  - Pendiente, En proceso y Finalizada.
+- Tabla de solicitudes paginada en el Analista:
+  - 5 solicitudes por pagina.
+  - Controles de pagina compactos.
+  - Contador de registros mostrados.
+  - Se retiro la vista Kanban para evitar tableros demasiado extensos.
 - Seguridad:
   - Uploads directos bloqueados.
   - Expediente solo para roles autorizados.
