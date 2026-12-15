@@ -181,7 +181,7 @@ export default function AnalistaSolicitudes() {
       <PageHeader
         etiqueta="Modulo Analista"
         titulo="Solicitudes de evaluacion"
-        descripcion={`${solicitudes.length} solicitudes registradas (${pendientes} pendientes y ${enProceso} en proceso)`}
+        descripcion={`${solicitudes.length} solicitudes registradas · ${visibles.length} visibles (${pendientes} pendientes y ${enProceso} en proceso)`}
         acciones={
           <Link to="/analista/nueva-solicitud" className="btn btn-aqua btn-sm">
             <i className="bi bi-file-earmark-plus me-1" aria-hidden="true" />
@@ -453,7 +453,7 @@ export default function AnalistaSolicitudes() {
         {!cargando && !error && visibles.length > 0 && (
           <div className="card-footer d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
             <small className="text-muted-aqua">
-              Mostrando {(paginaActual - 1) * POR_PAGINA + 1}–{Math.min(paginaActual * POR_PAGINA, visibles.length)} de {visibles.length} solicitudes
+              Mostrando {(paginaActual - 1) * POR_PAGINA + 1}–{Math.min(paginaActual * POR_PAGINA, visibles.length)} de {visibles.length} visibles · Página {paginaActual} de {totalPaginas}
             </small>
             <nav aria-label="Paginacion de solicitudes">
               <ul className="pagination pagination-sm mb-0">
