@@ -37,12 +37,21 @@ try {
     }
 
     $state = bin2hex(random_bytes(32));
-    $_SESSION['google_oauth_state'] = [
-        'state' => $state,
-        'idEvaluador' => $idEvaluador,
-        'idSolicitud' => (int) $idSolicitud,
-        'expira' => time() + 600,
-    ];
+    $frontendUrl = (string) ($config['frontendUrl'] ?? 'http://localhost:5173');
+
+    $pdo->prepare('DELETE FROM google_oauth_state WHERE expira < NOW()')->execute();
+    $guardarEstado = $pdo->prepare(
+        'INSERT INTO google_oauth_state
+            (state, idEvaluador, idSolicitud, frontendUrl, expira)
+         VALUES
+            (:state, :idEvaluador, :idSolicitud, :frontendUrl, DATE_ADD(NOW(), INTERVAL 10 MINUTE))'
+    );
+    $guardarEstado->execute([
+        ':state' => $state,
+        ':idEvaluador' => $idEvaluador,
+        ':idSolicitud' => (int) $idSolicitud,
+        ':frontendUrl' => $frontendUrl,
+    ]);
     $parametros = [
         'client_id' => $config['clientId'],
         'redirect_uri' => $config['redirectUri'],

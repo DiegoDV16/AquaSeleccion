@@ -3,33 +3,52 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../../config/conexion.php';
-require_once __DIR__ . '/../../../config/sesion.php';
 require_once __DIR__ . '/../../../helpers/google_oauth.php';
 
-$sesion = usuarioAutenticado();
-$oauthState = $_SESSION['google_oauth_state'] ?? null;
-unset($_SESSION['google_oauth_state']);
-
 $frontendUrl = rtrim((string) (getenv('APP_FRONTEND_URL') ?: 'http://localhost:5173'), '/');
-$idSolicitud = is_array($oauthState) ? (int) ($oauthState['idSolicitud'] ?? 0) : 0;
-$destino = $frontendUrl . '/evaluador/evaluar/' . max(1, $idSolicitud);
+$idSolicitud = 1;
+$destino = $frontendUrl . '/evaluador/evaluar/' . $idSolicitud;
 
 try {
+    $state = is_string($_GET['state'] ?? null) ? trim((string) $_GET['state']) : '';
+    if (!preg_match('/^[a-f0-9]{64}$/', $state)) {
+        throw new RuntimeException('Estado OAuth invalido.');
+    }
+
+    $pdo = obtenerConexion();
+    $pdo->beginTransaction();
+
+    $consulta = $pdo->prepare(
+        'SELECT idEvaluador, idSolicitud, frontendUrl, expira, usadoEn
+           FROM google_oauth_state
+          WHERE state = :state
+          FOR UPDATE'
+    );
+    $consulta->execute([':state' => $state]);
+    $fila = $consulta->fetch();
+
+    if (!$fila) {
+        throw new RuntimeException('Estado OAuth inexistente.');
+    }
+
+    $idEvaluador = (int) $fila['idEvaluador'];
+    $idSolicitud = max(1, (int) $fila['idSolicitud']);
+    $frontendUrl = rtrim((string) $fila['frontendUrl'], '/');
+    $destino = $frontendUrl . '/evaluador/evaluar/' . $idSolicitud;
+
     if (
-        !is_array($oauthState)
-        || !is_array($sesion)
-        || ($sesion['rol_id'] ?? '') !== 'evaluador'
-        || (int) ($sesion['id'] ?? 0) !== (int) ($oauthState['idEvaluador'] ?? 0)
-        || !is_string($_GET['state'] ?? null)
-        || !hash_equals((string) $oauthState['state'], (string) $_GET['state'])
-        || (int) ($oauthState['expira'] ?? 0) < time()
-        || !is_string($_GET['code'] ?? null)
+        $fila['usadoEn'] !== null
+        || strtotime((string) $fila['expira']) < time()
     ) {
-        throw new RuntimeException('La autorizacion de Google expiro o no corresponde a esta sesion.');
+        throw new RuntimeException('La autorizacion de Google expiro o ya fue utilizada.');
     }
 
     if (isset($_GET['error'])) {
         throw new RuntimeException('La autorizacion de Gmail fue cancelada.');
+    }
+
+    if (!is_string($_GET['code'] ?? null) || trim((string) $_GET['code']) === '') {
+        throw new RuntimeException('Google no devolvio un codigo de autorizacion.');
     }
 
     $config = googleOAuthConfig();
@@ -56,14 +75,15 @@ try {
         throw new RuntimeException('Google no confirmo la direccion de correo autorizada.');
     }
 
-    $pdo = obtenerConexion();
-
     $refreshToken = $tokens['refresh_token'] ?? null;
     if (!is_string($refreshToken) || $refreshToken === '') {
         $previo = $pdo->prepare(
-            'SELECT refreshTokenCifrado FROM evaluador_google_oauth WHERE idUsuario = :idUsuario LIMIT 1'
+            'SELECT refreshTokenCifrado
+               FROM evaluador_google_oauth
+              WHERE idUsuario = :idUsuario
+              LIMIT 1'
         );
-        $previo->execute([':idUsuario' => (int) $sesion['id']]);
+        $previo->execute([':idUsuario' => $idEvaluador]);
         $tokenCifrado = $previo->fetchColumn();
         if (!is_string($tokenCifrado) || $tokenCifrado === '') {
             throw new RuntimeException('Google no entrego autorizacion persistente. Revoca el acceso anterior y vuelve a conectar.');
@@ -79,18 +99,23 @@ try {
                                  refreshTokenCifrado = VALUES(refreshTokenCifrado)'
     );
     $guardar->execute([
-        ':idUsuario' => (int) $sesion['id'],
+        ':idUsuario' => $idEvaluador,
         ':correo' => $correoGoogle,
         ':token' => $tokenCifrado,
     ]);
 
+    $pdo->prepare('UPDATE google_oauth_state SET usadoEn = NOW() WHERE state = :state')
+        ->execute([':state' => $state]);
+
+    $pdo->commit();
+
     header('Location: ' . $destino . '?google=conectado', true, 303);
     exit;
-} catch (PDOException $e) {
-    error_log('Error al guardar autorizacion OAuth de Gmail: ' . $e->getMessage());
-    header('Location: ' . $destino . '?google=error', true, 303);
-    exit;
-} catch (RuntimeException $e) {
+} catch (Throwable $e) {
+    if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+
     error_log('Error en callback OAuth de Gmail: ' . $e->getMessage());
     header('Location: ' . $destino . '?google=error', true, 303);
     exit;
