@@ -271,6 +271,20 @@ if ($idUsuario !== null) {
 }
 
 try {
+    notificarConfirmacionPostulante([
+        'nombres' => (string) $datosCandidato['nombres'],
+        'apellidoPaterno' => (string) $datosCandidato['apellidoPaterno'],
+        'apellidoMaterno' => (string) $datosCandidato['apellidoMaterno'],
+        'correo' => (string) $datosCandidato['correo'],
+        'cargo' => (string) $datosCandidato['cargo'],
+        'oferta' => (string) ($ofertaSeleccionada['titulo'] ?? ''),
+        'codigoSeguimiento' => $codigoSeguimiento,
+    ]);
+} catch (Throwable $errorConfirmacion) {
+    error_log('No se pudo enviar la confirmacion al postulante: ' . $errorConfirmacion->getMessage());
+}
+
+try {
     $fechaCorreo = DateTimeImmutable::createFromFormat('!Y-m-d', (string) $datosCandidato['fechaSolicitud']);
 
     notificarNuevaPostulacion($pdo, [

@@ -250,3 +250,40 @@ function notificarAsignacionEvaluador(array $evaluador, array $datos): array
 
     return $resultado;
 }
+
+function notificarConfirmacionPostulante(array $datos): array
+{
+    $config = configuracionResend();
+    $destino = trim((string) ($config['test_recipient'] ?? ''));
+    if ($destino === '') {
+        $destino = trim((string) ($datos['correo'] ?? ''));
+    }
+    if ($destino === '') {
+        return ['ok' => false, 'mensaje' => 'El postulante no tiene correo configurado.'];
+    }
+
+    $plantilla = __DIR__ . '/../templates/emails/postulacion_confirmacion.php';
+    if (!is_file($plantilla)) {
+        return ['ok' => false, 'mensaje' => 'No se encontro la plantilla de confirmacion.'];
+    }
+
+    $codigo = (string) ($datos['codigoSeguimiento'] ?? '');
+    ob_start();
+    include $plantilla;
+    $html = (string) ob_get_clean();
+
+    $asunto = 'Postulacion recibida - AquaSeleccion';
+    $texto = "Hola,\n\nRecibimos tu postulacion en AquaChile.\n"
+        . 'Cargo: ' . ($datos['cargo'] ?? '-') . "\n"
+        . 'Codigo de seguimiento: ' . $codigo . "\n\n"
+        . "El equipo de Personas revisara tus antecedentes.\n";
+
+    $resultado = enviarCorreoResend($destino, $asunto, $html, $texto);
+    if ($resultado['ok']) {
+        error_log('Confirmacion de postulacion enviada a ' . $destino . ' (Resend ID: ' . ($resultado['id'] ?? 'sin-id') . ')');
+    } else {
+        error_log('No se pudo enviar confirmacion al postulante: ' . ($resultado['mensaje'] ?? 'error'));
+    }
+
+    return $resultado;
+}

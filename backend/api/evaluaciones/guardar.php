@@ -11,6 +11,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../config/conexion.php';
 require_once __DIR__ . '/../../helpers/autorizacion.php';
 require_once __DIR__ . '/../../helpers/historial.php';
+require_once __DIR__ . '/../../helpers/expediente.php';
 
 requerirPost();
 $sesion = requerirRoles(['evaluador']);
@@ -235,6 +236,37 @@ try {
     ]);
 
     $fechaServidor = (string) $pdo->query('SELECT CURDATE()')->fetchColumn();
+
+    if ($accion === 'finalizar') {
+        $consultaNombre = $pdo->prepare(
+            'SELECT nombres, apellidoPaterno, apellidoMaterno FROM candidato WHERE idCandidato = :idCandidato LIMIT 1'
+        );
+        $consultaNombre->execute([':idCandidato' => (int) $solicitudFila['idCandidato']]);
+        $nombreCandidato = $consultaNombre->fetch();
+        $nombreInforme = trim(implode(' ', array_filter([
+            $nombreCandidato['nombres'] ?? '',
+            $nombreCandidato['apellidoPaterno'] ?? '',
+            $nombreCandidato['apellidoMaterno'] ?? '',
+        ])));
+        $informe = "Informe de evaluacion psicologica laboral\n\n"
+            . 'Candidato: ' . $nombreInforme . "\n"
+            . 'Resultado: ' . ($resultadoEtiquetas[$resultado] ?? $resultado) . "\n"
+            . 'Observaciones: ' . ($observaciones !== '' ? $observaciones : 'Sin observaciones') . "\n"
+            . 'Comentario de entrevista: ' . ($comentarioEntrevista !== '' ? $comentarioEntrevista : 'Sin comentario') . "\n\n"
+            . "Transcripcion revisada:\n" . $transcripcion . "\n";
+        guardarArchivoExpediente(
+            $pdo,
+            (int) $solicitudFila['idCandidato'],
+            'informe-SOL-' . str_pad((string) $idSolicitud, 4, '0', STR_PAD_LEFT) . '.txt',
+            $informe
+        );
+        guardarArchivoExpediente(
+            $pdo,
+            (int) $solicitudFila['idCandidato'],
+            'transcripcion-SOL-' . str_pad((string) $idSolicitud, 4, '0', STR_PAD_LEFT) . '.txt',
+            $transcripcion
+        );
+    }
 
     $pdo->commit();
 

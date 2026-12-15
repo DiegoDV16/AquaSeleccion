@@ -9,6 +9,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../config/conexion.php';
 require_once __DIR__ . '/../../helpers/autorizacion.php';
 require_once __DIR__ . '/../../helpers/entrevista.php';
+require_once __DIR__ . '/../../helpers/expediente.php';
 
 requerirPost();
 $sesion = requerirRoles(['evaluador']);
@@ -71,6 +72,18 @@ try {
         ':transcripcion' => $transcripcion,
         ':idSolicitud' => $idSolicitud,
     ]);
+
+    $candidato = $pdo->prepare(
+        'SELECT idCandidato FROM solicitudevaluacion WHERE idSolicitudEvaluacion = :idSolicitud LIMIT 1'
+    );
+    $candidato->execute([':idSolicitud' => $idSolicitud]);
+    guardarArchivoExpediente(
+        $pdo,
+        (int) $candidato->fetchColumn(),
+        'transcripcion-SOL-' . str_pad((string) $idSolicitud, 4, '0', STR_PAD_LEFT) . '.txt',
+        $transcripcion
+    );
+
     $pdo->commit();
     responder(['ok' => true, 'mensaje' => 'Transcripcion guardada para la revision del Analista.']);
 } catch (PDOException $e) {
