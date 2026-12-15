@@ -22,6 +22,10 @@ try {
 
     $sql = 'SELECT c.idCandidato,
                    c.idUsuario,
+                   c.idTrabajador,
+                   c.idOferta,
+                   c.codigoSeguimiento,
+                   c.carpetaPostulacion,
                    c.idCargo,
                    c.nombres,
                    c.apellidoPaterno,

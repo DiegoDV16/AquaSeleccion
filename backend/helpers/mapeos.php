@@ -41,6 +41,11 @@ function normalizarCandidato(array $fila): array
 
     return [
         'id' => (int) ($fila['idCandidato'] ?? 0),
+        'idCandidato' => (int) ($fila['idCandidato'] ?? 0),
+        'idTrabajador' => isset($fila['idTrabajador']) ? (int) $fila['idTrabajador'] : null,
+        'idOferta' => isset($fila['idOferta']) ? (int) $fila['idOferta'] : null,
+        'codigoSeguimiento' => $fila['codigoSeguimiento'] ?? null,
+        'carpetaPostulacion' => $fila['carpetaPostulacion'] ?? null,
         'nombres' => $nombres,
         'apellidoPaterno' => $apellidoPaterno,
         'apellidoMaterno' => $apellidoMaterno,

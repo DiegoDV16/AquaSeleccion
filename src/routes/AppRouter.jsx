@@ -16,6 +16,7 @@ import AdminHistorial from '../pages/admin/AdminHistorial.jsx';
 
 import AnalistaCandidatos from '../pages/analista/AnalistaCandidatos.jsx';
 import AnalistaSolicitudes from '../pages/analista/AnalistaSolicitudes.jsx';
+import AnalistaKanban from '../pages/analista/AnalistaKanban.jsx';
 import AnalistaNuevaSolicitud from '../pages/analista/AnalistaNuevaSolicitud.jsx';
 import AnalistaSolicitudDetalle from '../pages/analista/AnalistaSolicitudDetalle.jsx';
 
@@ -119,6 +120,14 @@ export default function AppRouter() {
           element={
             <RutaProtegida rolesPermitidos={PERMISOS.ANALISTA}>
               <AnalistaSolicitudes />
+            </RutaProtegida>
+          }
+        />
+        <Route
+          path="/analista/kanban"
+          element={
+            <RutaProtegida rolesPermitidos={PERMISOS.ANALISTA}>
+              <AnalistaKanban />
             </RutaProtegida>
           }
         />
