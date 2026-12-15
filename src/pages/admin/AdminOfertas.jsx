@@ -311,7 +311,7 @@ export default function AdminOfertas() {
                         <label className="form-label" htmlFor="oferta-modalidad">Modalidad</label>
                         <select id="oferta-modalidad" name="modalidad" className="form-select" value={formulario.modalidad} onChange={actualizarCampo}>
                           <option>Presencial</option>
-                          <option>Hibrida</option>
+                          <option>Híbrida</option>
                           <option>Remota</option>
                         </select>
                       </div>

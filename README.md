@@ -26,6 +26,10 @@ La rama `feature/spring-boot-rubrica` agrega un backend REST en Spring Boot con:
 
 La migracion es incremental: los modulos de IA, correo, Calendar, Drive, OAuth y parte del flujo de evaluaciones continuan en PHP mientras se completa el reemplazo. Ver [`spring-backend/README.md`](spring-backend/README.md).
 
+### Avance EFT
+
+La rama incorpora ofertas laborales y portal publico, carpeta privada por postulacion, reserva Google Calendar con Meet, confirmacion Resend al postulante, tablero Kanban y proteccion de uploads. Revisar [`docs/EFT_IMPLEMENTACION.md`](docs/EFT_IMPLEMENTACION.md) y las migraciones `2026-12-15_ofertas.sql` y `2026-12-15_meet_reservas.sql`.
+
 ---
 
 ## 1. Funcionalidades
@@ -209,6 +213,18 @@ mysql -u root aquaseleccion < backend/sql/2026-12-15_google_oauth_state.sql
 
 ```bash
 mysql -u root aquaseleccion < backend/sql/2026-12-15_trabajadores.sql
+```
+
+9d. Crear las ofertas laborales y los campos de expediente de postulación:
+
+```bash
+mysql -u root aquaseleccion < backend/sql/2026-12-15_ofertas.sql
+```
+
+9e. Crear los campos de reserva Google Calendar/Meet:
+
+```bash
+mysql -u root aquaseleccion < backend/sql/2026-12-15_meet_reservas.sql
 ```
 
 10. Copiar la plantilla de conexión:

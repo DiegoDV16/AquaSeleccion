@@ -51,6 +51,7 @@ $idOferta = $idOferta !== false && $idOferta !== null && $idOferta > 0 ? (int) $
 $autorizacion = trim($_POST['autorizacion'] ?? '');
 $idUsuarioSolicitado = filter_var($_POST['idUsuario'] ?? '', FILTER_VALIDATE_INT);
 $idUsuario = null;
+$ofertaSeleccionada = null;
 
 if ($idUsuarioSolicitado !== false && $idUsuarioSolicitado > 0) {
     $sesion = usuarioAutenticado();
