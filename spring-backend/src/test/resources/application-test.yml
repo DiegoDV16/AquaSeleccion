@@ -1,0 +1,24 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:aquaseleccion_test;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+  sql:
+    init:
+      mode: never
+
+app:
+  jwt:
+    secret: aquaseleccion-test-jwt-secret-key-2026-change-me
+    expiration-ms: 3600000
+    refresh-expiration-ms: 86400000
+  cors:
+    allowed-origins: http://localhost:5173

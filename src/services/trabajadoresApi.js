@@ -1,5 +1,18 @@
-import { peticionFormulario } from './http.js';
+import { peticionJson } from './http.js';
 
-export function buscarTrabajadores(q = '') {
-  return peticionFormulario('backend/api/trabajadores/buscar.php', { q });
+export async function buscarTrabajadores(q = '') {
+  const respuesta = await peticionJson(
+    `/api/trabajadores?q=${encodeURIComponent(q)}`,
+    { method: 'GET' },
+  );
+
+  return {
+    ...respuesta,
+    trabajadores: Array.isArray(respuesta?.trabajadores)
+      ? respuesta.trabajadores.map((trabajador) => ({
+          ...trabajador,
+          idTrabajador: trabajador.idTrabajador ?? trabajador.id,
+        }))
+      : respuesta?.trabajadores,
+  };
 }

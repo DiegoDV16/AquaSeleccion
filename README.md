@@ -9,6 +9,22 @@ El proyecto es un monolito con frontend SPA en React y backend PHP sobre MySQL. 
 - **Rama principal:** `main`
 - **Estrategia de ramas:** ver [`docs/ESTRATEGIA-RAMAS.md`](docs/ESTRATEGIA-RAMAS.md)
 - **Documento de requisitos:** ver [`docs/ERS.md`](docs/ERS.md)
+- **Backend Spring Boot (rama `feature/spring-boot-rubrica`):** ver [`spring-backend/README.md`](spring-backend/README.md)
+
+---
+
+## Migracion a Spring Boot (rama experimental)
+
+La rama `feature/spring-boot-rubrica` agrega un backend REST en Spring Boot con:
+
+- Spring Security y JWT con roles.
+- CRUD REST de usuarios, candidatos, trabajadores y solicitudes.
+- OpenAPI/Swagger.
+- Pruebas de integracion con H2.
+- Proxy `/api` en Vite.
+- Login del frontend con JWT y sesion PHP heredada.
+
+La migracion es incremental: los modulos de IA, correo, Calendar, Drive, OAuth y parte del flujo de evaluaciones continuan en PHP mientras se completa el reemplazo. Ver [`spring-backend/README.md`](spring-backend/README.md).
 
 ---
 

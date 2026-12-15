@@ -1,0 +1,33 @@
+package cl.aquachile.aquaseleccion.domain;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@Table(name = "cargo")
+@Getter
+@Setter
+@NoArgsConstructor
+public class Cargo {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "idCargo")
+    private Integer idCargo;
+
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "idFamiliaCargo", nullable = false)
+    private FamiliaCargo familiaCargo;
+
+    @Column(name = "cargo", nullable = false, length = 25)
+    private String cargo;
+}

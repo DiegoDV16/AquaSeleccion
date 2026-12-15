@@ -1,26 +1,54 @@
-/**
- * usuariosApi.js
- * Endpoints de usuarios del backend PHP (backend/api/usuarios/*.php).
- */
+import { peticionJson } from './http.js';
 
-import { peticionFormulario, peticionJson } from './http.js';
-
-/** GET listar.php -> usuarios registrados en la base de datos. */
-export function listarUsuarios() {
-  return peticionJson('backend/api/usuarios/listar.php', { method: 'GET' });
+function normalizarUsuario(usuario) {
+  return {
+    ...usuario,
+    id: usuario.id ?? usuario.idUsuario,
+    rol_id: usuario.rol_id ?? usuario.rolId,
+    rol_nombre: usuario.rol_nombre ?? usuario.rolNombre,
+  };
 }
 
-/** POST c_usuario.php -> crea un nuevo usuario en la tabla `usuario`. */
+export async function listarUsuarios() {
+  const respuesta = await peticionJson('/api/usuarios', { method: 'GET' });
+  return {
+    ...respuesta,
+    usuarios: Array.isArray(respuesta?.usuarios)
+      ? respuesta.usuarios.map(normalizarUsuario)
+      : respuesta?.usuarios,
+  };
+}
+
 export function crearUsuario(datos) {
-  return peticionFormulario('backend/api/usuarios/c_usuario.php', datos);
+  return peticionJson('/api/usuarios', {
+    method: 'POST',
+    body: JSON.stringify({
+      idRol: Number(datos.idRol),
+      nombres: datos.nombres,
+      apellidoPaterno: datos.apellidoPaterno,
+      apellidoMaterno: datos.apellidoMaterno,
+      correo: datos.correo,
+      contrasena: datos.contrasena,
+      estado: Boolean(Number(datos.estado)),
+    }),
+  });
 }
 
-/** POST u_usuario.php -> actualiza un usuario existente. */
 export function actualizarUsuario(datos) {
-  return peticionFormulario('backend/api/usuarios/u_usuario.php', datos);
+  return peticionJson(`/api/usuarios/${datos.idUsuario}`, {
+    method: 'PUT',
+    body: JSON.stringify({
+      idRol: Number(datos.idRol),
+      nombres: datos.nombres,
+      apellidoPaterno: datos.apellidoPaterno,
+      apellidoMaterno: datos.apellidoMaterno,
+      correo: datos.correo,
+      contrasena: datos.contrasena,
+      estado: Boolean(Number(datos.estado)),
+    }),
+  });
 }
 
-/** POST d_usuario.php -> elimina un usuario existente. */
 export function eliminarUsuario(datos) {
-  return peticionFormulario('backend/api/usuarios/d_usuario.php', datos);
+  return peticionJson(`/api/usuarios/${datos.idUsuario}`, { method: 'DELETE' });
 }

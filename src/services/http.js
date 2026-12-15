@@ -10,6 +10,18 @@ const CLAVE_CSRF = 'aquaseleccion_csrf';
 
 let tokenCsrf = null;
 
+function conAutorizacion(encabezados = {}) {
+  let token = null;
+
+  try {
+    token = window.sessionStorage.getItem('aquaseleccion_jwt_access');
+  } catch {
+    token = null;
+  }
+
+  return token ? { ...encabezados, Authorization: `Bearer ${token}` } : encabezados;
+}
+
 function leerTokenCsrf() {
   if (tokenCsrf) return tokenCsrf;
 
@@ -57,7 +69,7 @@ export async function peticionJson(ruta, opciones = {}) {
   try {
     respuesta = await fetch(`${BASE}${ruta}`, {
       credentials: 'include',
-      headers: conCsrf({ 'Content-Type': 'application/json' }),
+      headers: conAutorizacion(conCsrf({ 'Content-Type': 'application/json' })),
       ...opciones,
     });
   } catch {
@@ -98,7 +110,7 @@ export async function peticionFormulario(ruta, datos = {}, opciones = {}) {
     respuesta = await fetch(`${BASE}${ruta}`, {
       method: 'POST',
       credentials: 'include',
-      headers: conCsrf(),
+      headers: conAutorizacion(conCsrf()),
       ...opciones,
       body: formData,
     });
@@ -144,7 +156,7 @@ export async function peticionArchivo(ruta, datos = {}) {
     respuesta = await fetch(`${BASE}${ruta}`, {
       method: 'POST',
       credentials: 'include',
-      headers: conCsrf(),
+      headers: conAutorizacion(conCsrf()),
       body: formData,
     });
   } catch {

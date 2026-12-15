@@ -14,6 +14,7 @@ npm-debug.log*
 /backend/config/resend.php
 /backend/config/calendario.php
 /backend/config/google_oauth.local.php
+/spring-backend/target/
 
 # Archivos subidos por usuarios (CV): no deben versionarse
 backend/uploads/**
