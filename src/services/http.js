@@ -5,10 +5,14 @@
  * cookies de sesion en cada peticion.
  */
 
-const BASE = import.meta.env.BASE_URL;
+const BASE = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
 const CLAVE_CSRF = 'aquaseleccion_csrf';
 
 let tokenCsrf = null;
+
+function url(ruta) {
+  return `${BASE}${String(ruta).replace(/^\/+/, '')}`;
+}
 
 function conAutorizacion(encabezados = {}) {
   let token = null;
@@ -67,7 +71,7 @@ export async function peticionJson(ruta, opciones = {}) {
   let respuesta;
 
   try {
-    respuesta = await fetch(`${BASE}${ruta}`, {
+    respuesta = await fetch(url(ruta), {
       credentials: 'include',
       headers: conAutorizacion(conCsrf({ 'Content-Type': 'application/json' })),
       ...opciones,
@@ -107,7 +111,7 @@ export async function peticionFormulario(ruta, datos = {}, opciones = {}) {
   let respuesta;
 
   try {
-    respuesta = await fetch(`${BASE}${ruta}`, {
+    respuesta = await fetch(url(ruta), {
       method: 'POST',
       credentials: 'include',
       headers: conAutorizacion(conCsrf()),
@@ -153,7 +157,7 @@ export async function peticionArchivo(ruta, datos = {}) {
   let respuesta;
 
   try {
-    respuesta = await fetch(`${BASE}${ruta}`, {
+    respuesta = await fetch(url(ruta), {
       method: 'POST',
       credentials: 'include',
       headers: conAutorizacion(conCsrf()),
