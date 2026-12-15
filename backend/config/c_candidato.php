@@ -11,13 +11,14 @@ require_once __DIR__ . '/../helpers/drive_cv.php';
  * Responde siempre en JSON para que el formulario publico pueda mostrar el
  * resultado en un modal, sin redirecciones ni alertas del navegador.
  */
-function responder(int $estado, string $mensaje): void
+function responder(int $estado, string $mensaje, array $extra = []): void
 {
     http_response_code($estado);
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode([
         'ok' => $estado >= 200 && $estado < 300,
         'mensaje' => $mensaje,
+        ...$extra,
     ], JSON_UNESCAPED_UNICODE);
     exit;
 }
@@ -45,6 +46,8 @@ $telefono = trim($_POST['telefono'] ?? '');
 $observaciones = trim($_POST['observaciones'] ?? '');
 $idFamiliaCargo = filter_var($_POST['idFamiliaCargo'] ?? '', FILTER_VALIDATE_INT);
 $idCargo = filter_var($_POST['idCargo'] ?? '', FILTER_VALIDATE_INT);
+$idOferta = filter_var($_POST['idOferta'] ?? '', FILTER_VALIDATE_INT);
+$idOferta = $idOferta !== false && $idOferta !== null && $idOferta > 0 ? (int) $idOferta : null;
 $autorizacion = trim($_POST['autorizacion'] ?? '');
 $idUsuarioSolicitado = filter_var($_POST['idUsuario'] ?? '', FILTER_VALIDATE_INT);
 $idUsuario = null;
@@ -112,6 +115,28 @@ if ($idFamiliaCargo === false || $idFamiliaCargo < 1 || $idCargo === false || $i
 }
 
 $pdo = obtenerConexion();
+
+if ($idOferta !== null) {
+    $consultaOferta = $pdo->prepare(
+        "SELECT o.idCargo, c.idFamiliaCargo, o.codigo, o.titulo
+           FROM oferta o
+           INNER JOIN cargo c ON c.idCargo = o.idCargo
+          WHERE o.idOferta = :idOferta
+            AND o.estado = 'publicada'
+            AND (o.fechaCierre IS NULL OR o.fechaCierre >= CURDATE())
+          LIMIT 1"
+    );
+    $consultaOferta->execute([':idOferta' => $idOferta]);
+    $ofertaSeleccionada = $consultaOferta->fetch();
+
+    if (!$ofertaSeleccionada) {
+        responder(409, 'La oferta ya no esta disponible para postulaciones.');
+    }
+
+    $idCargo = (int) $ofertaSeleccionada['idCargo'];
+    $idFamiliaCargo = (int) $ofertaSeleccionada['idFamiliaCargo'];
+}
+
 $consultaCargo = $pdo->prepare(
     'SELECT c.cargo, fc.familiaCargo AS familia
        FROM cargo c
@@ -129,7 +154,9 @@ if (!$cargoInfo) {
     responder(400, 'El cargo seleccionado no está disponible en esa familia. Vuelve a elegirlo.');
 }
 
-$directorioCv = __DIR__ . '/../uploads/cv';
+$codigoSeguimiento = 'AQ-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(4)));
+$carpetaPostulacion = 'uploads/postulaciones/' . $codigoSeguimiento;
+$directorioCv = __DIR__ . '/../' . $carpetaPostulacion;
 if (!is_dir($directorioCv) && !mkdir($directorioCv, 0750, true) && !is_dir($directorioCv)) {
     responder(500, 'No se pudo preparar el almacenamiento del currículum. Inténtalo más tarde.');
 }
@@ -163,22 +190,29 @@ if (!move_uploaded_file($archivo['tmp_name'], $destinoCv)) {
     responder(500, 'No se pudo guardar el archivo adjunto. Inténtalo nuevamente.');
 }
 
-$rutaCv = 'uploads/cv/' . $nombreCv;
+$rutaCv = $carpetaPostulacion . '/' . $nombreCv;
 $fechaSolicitud = date('Y-m-d');
 
 $pdo->beginTransaction();
 
 $stmt = $pdo->prepare(
     'INSERT INTO candidato
-        (idUsuario, idCargo, nombres, apellidoPaterno, apellidoMaterno, correo, telefono, curriculumCv, fechaSolicitud, observaciones)
+        (idUsuario, idOferta, codigoSeguimiento, carpetaPostulacion, idCargo, nombres, apellidoPaterno, apellidoMaterno, correo, telefono, curriculumCv, fechaSolicitud, observaciones)
      VALUES
-        (:idUsuario, :idCargo, :nombres, :apellidoPaterno, :apellidoMaterno, :correo, :telefono, :curriculumCv, :fechaSolicitud, :observaciones)'
+        (:idUsuario, :idOferta, :codigoSeguimiento, :carpetaPostulacion, :idCargo, :nombres, :apellidoPaterno, :apellidoMaterno, :correo, :telefono, :curriculumCv, :fechaSolicitud, :observaciones)'
 );
 if ($idUsuario === null) {
     $stmt->bindValue(':idUsuario', null, PDO::PARAM_NULL);
 } else {
     $stmt->bindValue(':idUsuario', $idUsuario, PDO::PARAM_INT);
 }
+if ($idOferta === null) {
+    $stmt->bindValue(':idOferta', null, PDO::PARAM_NULL);
+} else {
+    $stmt->bindValue(':idOferta', $idOferta, PDO::PARAM_INT);
+}
+$stmt->bindParam(':codigoSeguimiento', $codigoSeguimiento);
+$stmt->bindParam(':carpetaPostulacion', $carpetaPostulacion);
 $stmt->bindParam(':idCargo', $idCargo, PDO::PARAM_INT);
 $stmt->bindParam(':nombres', $nombres);
 $stmt->bindParam(':apellidoPaterno', $apellidoPaterno);
@@ -222,15 +256,18 @@ if (!$datosCandidato) {
 
 subirCvADrive(
     $destinoCv,
-    nombreSeguroDrive($apellidoPaterno . ' ' . $apellidoMaterno . ' ' . $nombres . ' - ' . $idCandidato),
-    'CV_' . $idCandidato . '.' . $extensionCv,
+    nombreSeguroDrive(
+        ($ofertaSeleccionada['codigo'] ?? 'SIN-OFERTA') . ' - ' . $codigoSeguimiento . ' - '
+        . $apellidoPaterno . ' ' . $apellidoMaterno . ' ' . $nombres
+    ),
+    'CV_' . $codigoSeguimiento . '.' . $extensionCv,
     $mimeCv
 );
 
 $pdo->commit();
 
 if ($idUsuario !== null) {
-    responder(201, 'Postulación interna registrada correctamente.');
+    responder(201, 'Postulación interna registrada correctamente.', ['codigoSeguimiento' => $codigoSeguimiento]);
 }
 
 try {
@@ -253,7 +290,16 @@ try {
     error_log('No se pudo notificar la postulación al analista: ' . $errorCorreo->getMessage());
 }
 
-responder(201, 'Tu postulación fue enviada correctamente. El equipo de Personas revisará tus antecedentes.');
+responder(
+    201,
+    'Tu postulación fue enviada correctamente. Código de seguimiento: ' . $codigoSeguimiento
+        . '. El equipo de Personas revisará tus antecedentes.',
+    [
+        'codigoSeguimiento' => $codigoSeguimiento,
+        'idOferta' => $idOferta,
+        'carpetaPostulacion' => $carpetaPostulacion,
+    ]
+);
 } catch (Throwable $e) {
     restore_error_handler();
 

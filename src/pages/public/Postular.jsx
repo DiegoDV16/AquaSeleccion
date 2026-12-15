@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 
 import ConfirmacionModal from '../../components/ui/ConfirmacionModal.jsx';
 import { crearPostulacionPublica } from '../../services/candidatosApi.js';
+import { obtenerOfertaPublica } from '../../services/ofertasApi.js';
 
 const ESTADO_INICIAL = {
+  idOferta: '',
   fechaSolicitud: '',
   nombres: '',
   apellidoPaterno: '',
@@ -37,7 +39,11 @@ function obtenerFechaLocal() {
  * Formulario publico de postulacion externa con validacion en cliente y envio POST.
  */
 export default function Postular() {
+  const [searchParams] = useSearchParams();
+  const idOfertaParam = searchParams.get('oferta');
   const [grupos, setGrupos] = useState([]);
+  const [ofertaSeleccionada, setOfertaSeleccionada] = useState(null);
+  const [errorOferta, setErrorOferta] = useState('');
   const [cargandoCatalogos, setCargandoCatalogos] = useState(true);
   const [errorCatalogos, setErrorCatalogos] = useState('');
   const [formulario, setFormulario] = useState(() => ({
@@ -57,7 +63,7 @@ export default function Postular() {
     async function cargarCatalogos() {
       try {
         const respuesta = await fetch(
-          'http://localhost/AquaSeleccion/backend/config/c_listaCargosDisponibles.php',
+          'backend/config/c_listaCargosDisponibles.php',
           { signal: controller.signal },
         );
         const resultado = await respuesta.json();
@@ -79,6 +85,32 @@ export default function Postular() {
     cargarCatalogos();
     return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    if (!idOfertaParam) return undefined;
+    let vigente = true;
+
+    obtenerOfertaPublica(idOfertaParam).then((respuesta) => {
+      if (!vigente) return;
+      if (!respuesta?.ok || !respuesta.oferta) {
+        setErrorOferta(respuesta?.mensaje ?? 'La oferta seleccionada no esta disponible.');
+        return;
+      }
+      setOfertaSeleccionada(respuesta.oferta);
+      setFormulario((actual) => ({
+        ...actual,
+        idOferta: String(respuesta.oferta.id),
+        idFamiliaCargo: String(respuesta.oferta.idFamiliaCargo),
+        idCargo: String(respuesta.oferta.idCargo),
+      }));
+    }).catch(() => {
+      if (vigente) setErrorOferta('La oferta seleccionada no esta disponible.');
+    });
+
+    return () => {
+      vigente = false;
+    };
+  }, [idOfertaParam]);
 
   const cargosFamiliaSeleccionada = useMemo(() => {
     const grupo = grupos.find((item) => item.id === Number(formulario.idFamiliaCargo));
@@ -207,6 +239,7 @@ export default function Postular() {
     setEnviando(true);
 
     const respuesta = await crearPostulacionPublica({
+      idOferta: formulario.idOferta,
       fechaSolicitud: formulario.fechaSolicitud,
       nombres: formulario.nombres,
       apellidoPaterno: formulario.apellidoPaterno,
@@ -262,6 +295,10 @@ export default function Postular() {
             </div>
 
             <div className="d-flex flex-wrap align-items-center gap-2">
+              <Link to="/ofertas" className="btn btn-soft btn-sm public-login-link d-inline-flex align-items-center gap-2">
+                <i className="bi bi-briefcase" aria-hidden="true" />
+                Ver ofertas
+              </Link>
               <span className="public-header-badge d-none d-sm-inline-flex">
                 <i className="bi bi-shield-lock" aria-hidden="true" />
                 Postulación segura
@@ -316,6 +353,19 @@ export default function Postular() {
               </div>
             </div>
           </section>
+
+          {ofertaSeleccionada && (
+            <div className="alert alert-success d-flex flex-column flex-md-row justify-content-between gap-2" role="status">
+              <div>
+                <strong>Postulando a: {ofertaSeleccionada.titulo}</strong>
+                <span className="d-block small">
+                  {ofertaSeleccionada.codigo} · {ofertaSeleccionada.cargo} · {ofertaSeleccionada.ubicacion} · {ofertaSeleccionada.modalidad}
+                </span>
+              </div>
+              <Link to="/ofertas" className="btn btn-soft btn-sm align-self-start">Ver otras ofertas</Link>
+            </div>
+          )}
+          {errorOferta && <div className="alert alert-warning" role="alert">{errorOferta}</div>}
 
           <div className="row g-4 align-items-start">
             <div className="col-lg-8">

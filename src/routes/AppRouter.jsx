@@ -6,9 +6,11 @@ import { PERMISOS_POR_MODULO as PERMISOS } from '../mock/catalogoRoles.js';
 
 import Login from '../pages/auth/Login.jsx';
 import Postular from '../pages/public/Postular.jsx';
+import Ofertas from '../pages/public/Ofertas.jsx';
 
 import AdminDashboard from '../pages/admin/AdminDashboard.jsx';
 import AdminCandidatos from '../pages/admin/AdminCandidatos.jsx';
+import AdminOfertas from '../pages/admin/AdminOfertas.jsx';
 import AdminUsuarios from '../pages/admin/AdminUsuarios.jsx';
 import AdminHistorial from '../pages/admin/AdminHistorial.jsx';
 
@@ -40,6 +42,7 @@ export default function AppRouter() {
       <Route path="/" element={<Navigate to="/login" replace />} />
       <Route path="/login" element={<Login />} />
       <Route path="/postular" element={<Postular />} />
+      <Route path="/ofertas" element={<Ofertas />} />
       <Route path="/sin-permisos" element={<SinPermisos />} />
 
       {/* --------------------------- Layout del monolito ------------------------- */}
@@ -66,6 +69,14 @@ export default function AppRouter() {
           element={
             <RutaProtegida rolesPermitidos={PERMISOS.ADMINISTRADOR}>
               <AdminCandidatos />
+            </RutaProtegida>
+          }
+        />
+        <Route
+          path="/admin/ofertas"
+          element={
+            <RutaProtegida rolesPermitidos={PERMISOS.ADMINISTRADOR}>
+              <AdminOfertas />
             </RutaProtegida>
           }
         />
