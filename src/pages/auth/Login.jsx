@@ -52,13 +52,13 @@ export default function Login() {
   }
 
   return (
-    <div className="min-vh-100 d-flex flex-column" style={{ backgroundColor: '#f8f9ff' }}>
+    <div className="min-vh-100 d-flex flex-column" style={{ backgroundColor: '#f7f7f7' }}>
       <div className="container py-4 py-lg-5 flex-grow-1 d-flex align-items-center">
         <div className="row g-0 w-100 shadow-lg rounded-4 overflow-hidden" style={{ minHeight: '680px', backgroundColor: '#fff' }}>
           {/* Panel izquierdo: identidad corporativa */}
           <div className="col-lg-5 aqua-hero p-4 p-lg-5 d-flex flex-column justify-content-between position-relative">
-            <div className="position-absolute rounded-circle" style={{ width: 320, height: 320, right: -80, bottom: -80, background: 'rgba(129, 240, 255, 0.08)' }} aria-hidden="true" />
-            <div className="position-absolute rounded-circle" style={{ width: 380, height: 380, top: -120, left: '50%', transform: 'translateX(-50%)', background: 'rgba(0, 57, 101, 0.35)' }} aria-hidden="true" />
+            <div className="position-absolute rounded-circle" style={{ width: 320, height: 320, right: -80, bottom: -80, background: 'rgba(254, 80, 0, 0.12)' }} aria-hidden="true" />
+            <div className="position-absolute rounded-circle" style={{ width: 380, height: 380, top: -120, left: '50%', transform: 'translateX(-50%)', background: 'rgba(254, 80, 0, 0.18)' }} aria-hidden="true" />
 
             <div className="position-relative" style={{ zIndex: 1 }}>
               <div className="d-flex align-items-center gap-2 mb-4">
@@ -66,13 +66,13 @@ export default function Login() {
                   <img src="/ImagenRedes_Aqua.webp" alt="" className="aqua-logo-img" />
                 </span>
                 <span className="d-flex flex-column lh-sm">
-                  <span className="fw-semibold text-uppercase" style={{ letterSpacing: '0.08em', color: '#81f0ff', fontSize: '0.95rem' }}>AquaChile</span>
-                  <small className="text-uppercase" style={{ letterSpacing: '0.18em', color: '#d3e4fe', fontSize: '0.68rem' }}>Talento &amp; Selección</small>
+                  <span className="fw-semibold text-uppercase" style={{ letterSpacing: '0.08em', color: '#ffb38f', fontSize: '0.95rem' }}>AquaChile</span>
+                  <small className="text-uppercase" style={{ letterSpacing: '0.18em', color: '#dde3e7', fontSize: '0.68rem' }}>Talento &amp; Selección</small>
                 </span>
               </div>
 
-              <p className="d-inline-flex align-items-center gap-2 rounded-pill px-3 py-1 mb-4" style={{ backgroundColor: 'rgba(255,255,255,0.1)', color: '#90f1ff', fontSize: '0.72rem', letterSpacing: '0.14em', textTransform: 'uppercase' }}>
-                <span className="rounded-circle" style={{ width: 8, height: 8, backgroundColor: '#81f0ff' }} aria-hidden="true" />
+              <p className="d-inline-flex align-items-center gap-2 rounded-pill px-3 py-1 mb-4" style={{ backgroundColor: 'rgba(255,255,255,0.1)', color: '#ffb38f', fontSize: '0.72rem', letterSpacing: '0.14em', textTransform: 'uppercase' }}>
+                <span className="rounded-circle" style={{ width: 8, height: 8, backgroundColor: '#ffb38f' }} aria-hidden="true" />
                 Acuicultura Sustentable de Clase Mundial
               </p>
 
@@ -85,31 +85,31 @@ export default function Login() {
               </p>
             </div>
 
-            <div className="position-relative mt-4 pt-4" style={{ zIndex: 1, borderTop: '1px solid rgba(211, 228, 254, 0.25)' }}>
+            <div className="position-relative mt-4 pt-4" style={{ zIndex: 1, borderTop: '1px solid rgba(221, 227, 231, 0.25)' }}>
               <div className="row g-3 mb-3">
                 <div className="col-6">
                   <div className="rounded-3 p-3" style={{ backgroundColor: 'rgba(255,255,255,0.06)' }}>
-                    <span className="fw-bold d-block" style={{ fontSize: '1.35rem', color: '#90f1ff' }}>+5.000</span>
-                    <small className="text-uppercase" style={{ letterSpacing: '0.1em', color: '#d3e4fe', fontSize: '0.66rem' }}>Colaboradores Activos</small>
+                    <span className="fw-bold d-block" style={{ fontSize: '1.35rem', color: '#ffb38f' }}>+5.000</span>
+                    <small className="text-uppercase" style={{ letterSpacing: '0.1em', color: '#dde3e7', fontSize: '0.66rem' }}>Colaboradores Activos</small>
                   </div>
                 </div>
                 <div className="col-6">
                   <div className="rounded-3 p-3" style={{ backgroundColor: 'rgba(255,255,255,0.06)' }}>
-                    <span className="fw-bold d-block" style={{ fontSize: '1.35rem', color: '#90f1ff' }}>100%</span>
-                    <small className="text-uppercase" style={{ letterSpacing: '0.1em', color: '#d3e4fe', fontSize: '0.66rem' }}>Trazabilidad Ética</small>
+                    <span className="fw-bold d-block" style={{ fontSize: '1.35rem', color: '#ffb38f' }}>100%</span>
+                    <small className="text-uppercase" style={{ letterSpacing: '0.1em', color: '#dde3e7', fontSize: '0.66rem' }}>Trazabilidad Ética</small>
                   </div>
                 </div>
               </div>
-              <small className="text-uppercase d-block mb-2" style={{ letterSpacing: '0.16em', color: '#d3e4fe', fontSize: '0.68rem' }}>Estándares y Certificaciones</small>
+              <small className="text-uppercase d-block mb-2" style={{ letterSpacing: '0.16em', color: '#dde3e7', fontSize: '0.68rem' }}>Estándares y Certificaciones</small>
               <div className="d-flex flex-wrap gap-2">
-                <span className="badge rounded-pill fw-normal" style={{ backgroundColor: 'rgba(255,255,255,0.1)', color: '#d3e4fe' }}>
-                  <i className="bi bi-patch-check me-1" style={{ color: '#90f1ff' }} aria-hidden="true" />ASC Certified
+                <span className="badge rounded-pill fw-normal" style={{ backgroundColor: 'rgba(255,255,255,0.1)', color: '#dde3e7' }}>
+                  <i className="bi bi-patch-check me-1" style={{ color: '#ffb38f' }} aria-hidden="true" />ASC Certified
                 </span>
-                <span className="badge rounded-pill fw-normal" style={{ backgroundColor: 'rgba(255,255,255,0.1)', color: '#d3e4fe' }}>
-                  <i className="bi bi-shield me-1" style={{ color: '#90f1ff' }} aria-hidden="true" />BAP 4-Star
+                <span className="badge rounded-pill fw-normal" style={{ backgroundColor: 'rgba(255,255,255,0.1)', color: '#dde3e7' }}>
+                  <i className="bi bi-shield me-1" style={{ color: '#ffb38f' }} aria-hidden="true" />BAP 4-Star
                 </span>
-                <span className="badge rounded-pill fw-normal" style={{ backgroundColor: 'rgba(255,255,255,0.1)', color: '#d3e4fe' }}>
-                  <i className="bi bi-award me-1" style={{ color: '#90f1ff' }} aria-hidden="true" />GlobalGAP
+                <span className="badge rounded-pill fw-normal" style={{ backgroundColor: 'rgba(255,255,255,0.1)', color: '#dde3e7' }}>
+                  <i className="bi bi-award me-1" style={{ color: '#ffb38f' }} aria-hidden="true" />GlobalGAP
                 </span>
               </div>
             </div>
@@ -123,14 +123,14 @@ export default function Login() {
                   <img src="/ImagenRedes_Aqua.webp" alt="" className="aqua-logo-img" />
                 </span>
                 <span>
-                  <h2 className="h5 fw-semibold mb-0" style={{ color: '#00243f' }}>Acceso Plataforma</h2>
-                  <small className="text-uppercase fw-semibold" style={{ letterSpacing: '0.12em', color: '#006973', fontSize: '0.7rem' }}>Talento &amp; Selección Corporativa</small>
+                  <h2 className="h5 fw-semibold mb-0" style={{ color: '#425462' }}>Acceso Plataforma</h2>
+                  <small className="text-uppercase fw-semibold" style={{ letterSpacing: '0.12em', color: '#425462', fontSize: '0.7rem' }}>Talento &amp; Selección Corporativa</small>
                 </span>
               </div>
 
               <p className="text-muted-aqua mb-4">
                 Ingresa tus credenciales corporativas autorizadas{' '}
-                <strong style={{ color: '#0e3a5d' }}>@aquachile.cl</strong> para acceder al entorno evaluativo.
+                <strong style={{ color: '#425462' }}>@aquachile.cl</strong> para acceder al entorno evaluativo.
               </p>
 
               <form className="aqua-form" onSubmit={manejarEnvio} noValidate>
@@ -215,19 +215,19 @@ export default function Login() {
               </form>
 
               {/* Tarjeta Portal de Empleo */}
-              <div className="mt-4 p-3 rounded-3" style={{ backgroundColor: '#eff4ff', border: '1px solid #d3e4fe' }}>
+              <div className="mt-4 p-3 rounded-3" style={{ backgroundColor: '#f1f2f3', border: '1px solid #dde3e7' }}>
                 <div className="d-flex gap-3">
-                  <span className="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style={{ width: 38, height: 38, backgroundColor: '#d3e4fe', color: '#00243f' }} aria-hidden="true">
+                  <span className="d-inline-flex align-items-center justify-content-center rounded-3 flex-shrink-0" style={{ width: 38, height: 38, backgroundColor: '#dde3e7', color: '#425462' }} aria-hidden="true">
                     <i className="bi bi-briefcase" />
                   </span>
                   <div>
-                    <h3 className="h6 fw-semibold mb-1" style={{ color: '#00243f' }}>
+                    <h3 className="h6 fw-semibold mb-1" style={{ color: '#425462' }}>
                       ¿Deseas trabajar con nosotros?
                     </h3>
                     <p className="text-muted-aqua small mb-2">
                       Postula a nuestras vacantes operativas, técnicas y ejecutivas a lo largo de Chile.
                     </p>
-                    <Link to="/postular" className="small fw-semibold text-decoration-none" style={{ color: '#006973' }}>
+                    <Link to="/postular" className="small fw-semibold text-decoration-none" style={{ color: '#425462' }}>
                       Ir a Portal de Empleos Externo
                       <i className="bi bi-arrow-right ms-1" aria-hidden="true" />
                     </Link>

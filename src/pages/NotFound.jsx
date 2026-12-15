@@ -7,15 +7,15 @@ export default function NotFound() {
   const location = useLocation();
 
   return (
-    <div className="min-vh-100 d-flex flex-column" style={{ backgroundColor: '#f8f9ff' }}>
+    <div className="min-vh-100 d-flex flex-column" style={{ backgroundColor: '#f7f7f7' }}>
       <div className="container py-5 flex-grow-1 d-flex align-items-center justify-content-center">
         <div className="aqua-card text-center w-100" style={{ maxWidth: 640 }}>
           <div className="card-body p-5">
             <span className="d-inline-flex align-items-center justify-content-center mb-4 aqua-logo-box" aria-hidden="true">
               <img src="/ImagenRedes_Aqua.webp" alt="" className="aqua-logo-img" />
             </span>
-            <p className="display-6 fw-bold mb-1" style={{ color: '#0e3a5d' }}>404</p>
-            <h1 className="h5 fw-semibold mb-2" style={{ color: '#00243f' }}>Página no encontrada</h1>
+            <p className="display-6 fw-bold mb-1" style={{ color: '#425462' }}>404</p>
+            <h1 className="h5 fw-semibold mb-2" style={{ color: '#2f3d47' }}>Página no encontrada</h1>
             <p className="text-muted-aqua small mb-4">
               La ruta <code>{location.pathname}</code> no existe en el sistema.
             </p>
