@@ -1064,6 +1064,7 @@ padding-bottom: 1.25rem;
 .aqua-hero {
   background: linear-gradient(135deg, var(--aqua-primary-dark) 0%, var(--aqua-primary) 55%, var(--aqua-primary-light) 100%);
   color: #f5f6f7;
+  overflow: hidden;
 }
 
 .aqua-hero h1 {

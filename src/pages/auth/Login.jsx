@@ -57,8 +57,8 @@ export default function Login() {
         <div className="row g-0 w-100 shadow-lg rounded-4 overflow-hidden" style={{ minHeight: '680px', backgroundColor: '#fff' }}>
           {/* Panel izquierdo: identidad corporativa */}
           <div className="col-lg-5 aqua-hero p-4 p-lg-5 d-flex flex-column justify-content-between position-relative">
-            <div className="position-absolute rounded-circle" style={{ width: 320, height: 320, right: -80, bottom: -80, background: 'rgba(254, 80, 0, 0.12)' }} aria-hidden="true" />
-            <div className="position-absolute rounded-circle" style={{ width: 380, height: 380, top: -120, left: '50%', transform: 'translateX(-50%)', background: 'rgba(254, 80, 0, 0.18)' }} aria-hidden="true" />
+            <div className="position-absolute rounded-circle" style={{ width: 260, height: 260, right: -90, bottom: -90, background: 'rgba(254, 80, 0, 0.08)' }} aria-hidden="true" />
+            <div className="position-absolute rounded-circle" style={{ width: 300, height: 300, top: -140, left: '55%', transform: 'translateX(-50%)', background: 'rgba(254, 80, 0, 0.1)' }} aria-hidden="true" />
 
             <div className="position-relative" style={{ zIndex: 1 }}>
               <div className="d-flex align-items-center gap-2 mb-4">
