@@ -19,7 +19,8 @@ try {
     $pdo->beginTransaction();
 
     $consulta = $pdo->prepare(
-        'SELECT idEvaluador, idSolicitud, frontendUrl, expira, usadoEn
+        'SELECT idEvaluador, idSolicitud, frontendUrl, expira, usadoEn,
+                (expira >= NOW()) AS vigente
            FROM google_oauth_state
           WHERE state = :state
           FOR UPDATE'
@@ -38,7 +39,7 @@ try {
 
     if (
         $fila['usadoEn'] !== null
-        || strtotime((string) $fila['expira']) < time()
+        || (int) $fila['vigente'] !== 1
     ) {
         throw new RuntimeException('La autorizacion de Google expiro o ya fue utilizada.');
     }
