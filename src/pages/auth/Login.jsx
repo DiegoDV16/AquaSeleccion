@@ -12,6 +12,7 @@ import { useAuth } from '../../context/AuthContext.js';
  */
 export default function Login() {
   const [formulario, setFormulario] = useState({ correo: '', clave: '', recordarme: true });
+  const [mostrarClave, setMostrarClave] = useState(false);
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
   const { login, autenticado, cargando, rol } = useAuth();
@@ -177,8 +178,8 @@ export default function Login() {
                       <i className="bi bi-lock" />
                     </span>
                     <input
-                      type="password"
-                      className="form-control border-start-0"
+                      type={mostrarClave ? 'text' : 'password'}
+                      className="form-control border-start-0 border-end-0"
                       id="clave"
                       name="clave"
                       placeholder="Ingresa tu contraseña"
@@ -187,6 +188,16 @@ export default function Login() {
                       autoComplete="current-password"
                       required
                     />
+                    <button
+                      type="button"
+                      className="btn btn-light border login-password-toggle"
+                      onClick={() => setMostrarClave((visible) => !visible)}
+                      aria-label={mostrarClave ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                      aria-pressed={mostrarClave}
+                      title={mostrarClave ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                    >
+                      <i className={`bi ${mostrarClave ? 'bi-eye-slash' : 'bi-eye'}`} aria-hidden="true" />
+                    </button>
                   </div>
                   <div className="form-check mt-2">
                     <input
