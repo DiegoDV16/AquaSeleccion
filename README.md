@@ -28,7 +28,7 @@ La migracion es incremental: los modulos de IA, correo, Calendar, Drive, OAuth y
 
 ### Guías de uso
 
-Las guías Word por rol se encuentran en `backend/docs/guias/` y se descargan desde el botón **Guía de uso** del Dashboard o pantalla inicial de cada módulo. El portal público ofrece la guía de postulación. La descarga usa `backend/api/guias/descargar.php?guia=...`, valida el rol y bloquea el acceso directo a los archivos.
+Las guías Word por rol se encuentran en `backend/docs/guias/` y se descargan desde el botón **Guía de uso** del Dashboard o pantalla inicial de cada módulo. El portal público ofrece la guía de postulación. Incluyen capturas reales de las pantallas principales. La descarga usa `backend/api/guias/descargar.php?guia=...`, valida el rol y bloquea el acceso directo a los archivos.
 
 - `Guia_uso_Administrador.docx`
 - `Guia_uso_Analista.docx`

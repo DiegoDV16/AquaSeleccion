@@ -13,6 +13,7 @@ from docx.shared import Cm, Inches, Pt, RGBColor
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'backend' / 'docs' / 'guias'
+CAPTURAS = ROOT / 'docs' / 'guias' / 'capturas'
 OUT.mkdir(parents=True, exist_ok=True)
 
 PRIMARY = RGBColor(66, 84, 98)
@@ -109,6 +110,23 @@ def add_callout(doc, title, text, fill=ACCENT_SOFT_HEX):
     run2.font.size = Pt(9.2)
     run2.font.color.rgb = PRIMARY_DARK
     doc.add_paragraph()
+
+
+def add_capture(doc, filename, caption):
+    path = CAPTURAS / filename
+    if not path.exists():
+        raise FileNotFoundError(f'No existe la captura: {path}')
+    picture_paragraph = doc.add_paragraph()
+    picture_paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    picture_paragraph.paragraph_format.keep_with_next = True
+    picture_paragraph.add_run().add_picture(str(path), width=Inches(6.35))
+    caption_paragraph = doc.add_paragraph(caption)
+    caption_paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    caption_paragraph.paragraph_format.space_after = Pt(10)
+    for run in caption_paragraph.runs:
+        run.italic = True
+        run.font.size = Pt(8.5)
+        run.font.color.rgb = MUTED
 
 
 def add_page_field(paragraph, field):
@@ -433,6 +451,11 @@ def guide_admin():
             ],
         )
         add_callout(document, 'Guía de uso:', 'El botón “Guía de uso” del Dashboard descarga el documento de Administrador en formato Word.')
+        add_capture(
+            document,
+            'admin_dashboard.png',
+            'Figura 1. Dashboard del Administrador con indicadores, solicitudes recientes y acceso a la guía de uso.',
+        )
 
         document.add_heading('Gestión de ofertas laborales', level=1)
         document.add_paragraph(
@@ -459,6 +482,12 @@ def guide_admin():
             ],
         )
 
+        add_capture(
+            document,
+            'admin_ofertas.png',
+            'Figura 2. Gestión de ofertas laborales con estados, búsqueda y acciones de publicación.',
+        )
+
         document.add_heading('Candidatos y postulaciones internas', level=1)
         document.add_paragraph(
             'Candidatos reúne postulaciones recibidas y permite revisar antecedentes, origen, cargo, estado, CV y datos de contacto. '
@@ -472,6 +501,12 @@ def guide_admin():
                 'Usa el buscador para evitar duplicar un trabajador ya registrado.',
                 'La carpeta privada de una postulación contiene el CV y los documentos que agregue el proceso; solo se consulta autenticado.',
             ],
+        )
+
+        add_capture(
+            document,
+            'admin_candidatos.png',
+            'Figura 3. Bandeja de candidatos con origen, cargo, estado y acceso al currículum.',
         )
 
         document.add_heading('Usuarios y roles', level=1)
@@ -566,6 +601,12 @@ def guide_analyst():
                 ('4', 'Revisa la sección de revisión complementaria cuando corresponda.', 'Puedes aprobar, devolver o rechazar con observaciones.'),
             ],
         )
+        add_capture(
+            document,
+            'analista_solicitudes.png',
+            'Figura 1. Bandeja del Analista con filtros, contador y paginación de 5 solicitudes por página.',
+        )
+
         document.add_heading('Candidatos y postulaciones', level=1)
         document.add_paragraph(
             'Candidatos muestra las postulaciones recibidas, su origen externo o interno, cargo, fecha, estado, CV y la solicitud más reciente. '
@@ -600,6 +641,12 @@ def guide_analyst():
             'Regla práctica:',
             'Antes de crear una solicitud, revisa que el candidato no tenga una evaluación pendiente o en proceso. El sistema bloquea duplicados activos, pero la revisión humana evita reprocesos.',
         )
+        add_capture(
+            document,
+            'analista_nueva_solicitud.png',
+            'Figura 2. Formulario de nueva solicitud con candidato, Evaluador, prioridad y observaciones.',
+        )
+
         document.add_heading('Detalle, seguimiento y revisión', level=1)
         document.add_paragraph(
             'El detalle permite editar la asignación y las observaciones mientras la evaluación no haya sido enviada. Después del envío, el caso queda bloqueado para proteger la evidencia.'
@@ -658,6 +705,12 @@ def guide_evaluator():
                 'Solo ves las solicitudes asignadas a tu cuenta; no intentes abrir casos de otros Evaluadores.',
             ],
         )
+        add_capture(
+            document,
+            'evaluador_mis_solicitudes.png',
+            'Figura 1. Bandeja del Evaluador con solicitudes asignadas, filtros y contadores por estado.',
+        )
+
         document.add_heading('Preparar la entrevista y Google Meet', level=1)
         document.add_paragraph(
             'La sección “Invitación a Google Meet” permite conectar la cuenta Google del Evaluador y crear una reunión en Calendar con invitados. '
@@ -678,6 +731,12 @@ def guide_evaluator():
             'Antes de usar Meet:',
             'La cuenta Google debe tener habilitada Google Calendar API y el consentimiento debe incluir el permiso calendar.events. Si el enlace no se genera, reconecta Google y verifica esos permisos.',
         )
+        add_capture(
+            document,
+            'evaluador_meet.png',
+            'Figura 2. Reserva automática de Google Meet y sección de evidencia de entrevista.',
+        )
+
         document.add_heading('Entrevista, consentimiento y transcripción', level=1)
         document.add_paragraph(
             'La entrevista debe contar con consentimiento registrado. El módulo permite subir audio, transcribirlo con apoyo de IA, seleccionar la voz del postulante y revisar el texto antes de usarlo.'
@@ -708,6 +767,12 @@ def guide_evaluator():
                 'Al finalizar, la evaluación se envía a Jefatura y los cambios quedan bloqueados.',
             ],
         )
+        add_capture(
+            document,
+            'evaluador_evaluacion.png',
+            'Figura 3. Formulario de evaluación psicolaboral con ficha del postulante y datos de la evaluación.',
+        )
+
         document.add_heading('Guardar, finalizar y enviar a Jefatura', level=1)
         add_steps(
             document,
@@ -764,6 +829,12 @@ def guide_jefatura():
                 'Usa “Actualizar” si el Evaluador acaba de enviar un caso.',
             ],
         )
+        add_capture(
+            document,
+            'jefatura_resoluciones.png',
+            'Figura 1. Bandeja de Jefatura con postulantes pendientes, búsqueda y acción Revisar.',
+        )
+
         document.add_heading('Revisar el detalle de una evaluación', level=1)
         document.add_paragraph(
             'El detalle reúne los antecedentes del postulante, el resultado del Evaluador, las observaciones, la transcripción y el resumen ejecutivo generado con IA. '
@@ -858,6 +929,12 @@ def guide_portal():
                 'Cada tarjeta detalla cargo, vacantes, fecha de cierre, rango salarial, requisitos, funciones y beneficios.',
             ],
         )
+        add_capture(
+            document,
+            'portal_ofertas.png',
+            'Figura 1. Portal público de ofertas con filtros, orden por publicación reciente y tarjetas de vacantes.',
+        )
+
         document.add_heading('Cómo postular', level=1)
         add_steps(
             document,
@@ -874,6 +951,12 @@ def guide_portal():
             'Importante:',
             'Adjunta un solo currículum actualizado y verificable. Si la oferta no está disponible o ya cerró, el formulario te avisará y podrás elegir otra.',
         )
+        add_capture(
+            document,
+            'portal_postular.png',
+            'Figura 2. Formulario público de postulación asociado a una oferta laboral.',
+        )
+
         document.add_heading('Código de seguimiento y privacidad', level=1)
         document.add_paragraph(
             'Cada postulación recibe un código único con formato AQ-fecha. El código identifica tu proceso y permite consultar con el equipo de Personas. '
