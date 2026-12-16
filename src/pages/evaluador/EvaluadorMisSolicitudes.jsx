@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import PageHeader from '../../components/ui/PageHeader.jsx';
+import BotonGuiaUso from '../../components/ui/BotonGuiaUso.jsx';
 import EstadoBadge from '../../components/ui/EstadoBadge.jsx';
 import ResultadoBadge from '../../components/ui/ResultadoBadge.jsx';
 import TipoPostulacionBadge from '../../components/ui/TipoPostulacionBadge.jsx';
@@ -83,6 +84,7 @@ export default function EvaluadorMisSolicitudes() {
         descripcion={`Solicitudes de evaluación asignadas a ${usuario?.nombre ?? 'tu usuario'}.`}
         acciones={
           <>
+            <BotonGuiaUso guia="evaluador" />
             <button type="button" className="btn btn-soft btn-sm" onClick={() => setRecarga((valor) => valor + 1)}>
               <i className="bi bi-arrow-clockwise me-1" aria-hidden="true" />
               Actualizar

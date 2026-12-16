@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import PageHeader from '../../components/ui/PageHeader.jsx';
+import BotonGuiaUso from '../../components/ui/BotonGuiaUso.jsx';
 import ConfirmacionModal from '../../components/ui/ConfirmacionModal.jsx';
 import EstadoBadge from '../../components/ui/EstadoBadge.jsx';
 import ResultadoBadge from '../../components/ui/ResultadoBadge.jsx';
@@ -183,10 +184,13 @@ export default function AnalistaSolicitudes() {
         titulo="Solicitudes de evaluacion"
         descripcion={`${solicitudes.length} solicitudes registradas · ${visibles.length} visibles (${pendientes} pendientes y ${enProceso} en proceso)`}
         acciones={
-          <Link to="/analista/nueva-solicitud" className="btn btn-aqua btn-sm">
-            <i className="bi bi-file-earmark-plus me-1" aria-hidden="true" />
-            Nueva solicitud
-          </Link>
+          <>
+            <BotonGuiaUso guia="analista" />
+            <Link to="/analista/nueva-solicitud" className="btn btn-aqua btn-sm">
+              <i className="bi bi-file-earmark-plus me-1" aria-hidden="true" />
+              Nueva solicitud
+            </Link>
+          </>
         }
       />
 

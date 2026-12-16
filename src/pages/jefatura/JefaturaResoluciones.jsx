@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 
 import PageHeader from '../../components/ui/PageHeader.jsx';
+import BotonGuiaUso from '../../components/ui/BotonGuiaUso.jsx';
 import { formatearFecha } from '../../mock/solicitudes.js';
 import {
   decidirSolicitudJefatura,
@@ -396,10 +397,13 @@ export default function JefaturaResoluciones() {
         titulo="Postulantes"
         descripcion="Revisa, busca y resuelve las evaluaciones enviadas por el Evaluador."
         acciones={
-          <button type="button" className="btn btn-soft btn-sm" onClick={cargar} disabled={cargando}>
-            <i className="bi bi-arrow-clockwise me-1" aria-hidden="true" />
-            Actualizar
-          </button>
+          <>
+            <BotonGuiaUso guia="jefatura" />
+            <button type="button" className="btn btn-soft btn-sm" onClick={cargar} disabled={cargando}>
+              <i className="bi bi-arrow-clockwise me-1" aria-hidden="true" />
+              Actualizar
+            </button>
+          </>
         }
       />
 

@@ -112,6 +112,14 @@ export default function Ofertas() {
               </div>
             </Link>
             <div className="d-flex flex-wrap align-items-center gap-2">
+              <a
+                href="backend/api/guias/descargar.php?guia=portal"
+                className="btn btn-soft btn-sm public-login-link"
+                download
+              >
+                <i className="bi bi-file-earmark-word me-1" aria-hidden="true" />
+                Guía de postulación
+              </a>
               <Link to="/postular" className="btn btn-soft btn-sm public-login-link">Postular</Link>
               <Link to="/login" className="btn btn-soft btn-sm public-login-link">Acceso funcionarios</Link>
             </div>

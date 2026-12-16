@@ -26,6 +26,16 @@ La rama `feature/spring-boot-rubrica` agrega un backend REST en Spring Boot con:
 
 La migracion es incremental: los modulos de IA, correo, Calendar, Drive, OAuth y parte del flujo de evaluaciones continuan en PHP mientras se completa el reemplazo. Ver [`spring-backend/README.md`](spring-backend/README.md).
 
+### Guías de uso
+
+Las guías Word por rol se encuentran en `backend/docs/guias/` y se descargan desde el botón **Guía de uso** del Dashboard o pantalla inicial de cada módulo. El portal público ofrece la guía de postulación. La descarga usa `backend/api/guias/descargar.php?guia=...`, valida el rol y bloquea el acceso directo a los archivos.
+
+- `Guia_uso_Administrador.docx`
+- `Guia_uso_Analista.docx`
+- `Guia_uso_Evaluador.docx`
+- `Guia_uso_Jefatura.docx`
+- `Guia_uso_Portal_publico.docx`
+
 ### Avance EFT
 
 La rama incorpora ofertas laborales y portal publico, carpeta privada por postulacion, reserva Google Calendar con Meet, confirmacion Resend al postulante, tablero Kanban y proteccion de uploads. Revisar [`docs/EFT_IMPLEMENTACION.md`](docs/EFT_IMPLEMENTACION.md) y las migraciones `2026-12-15_ofertas.sql` y `2026-12-15_meet_reservas.sql`.

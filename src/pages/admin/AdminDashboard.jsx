@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import PageHeader from '../../components/ui/PageHeader.jsx';
+import BotonGuiaUso from '../../components/ui/BotonGuiaUso.jsx';
 import StatCard from '../../components/ui/StatCard.jsx';
 import EstadoBadge from '../../components/ui/EstadoBadge.jsx';
 import { useAuth } from '../../context/AuthContext.js';
@@ -87,6 +88,7 @@ function DonutChart({ segmentos, total, etiqueta }) {
 export default function AdminDashboard() {
   const { usuario, rolActivo } = useAuth();
   const esJefatura = rolActivo === 'jefatura';
+  const guiaActual = esJefatura ? 'jefatura' : 'administrador';
   const [datos, setDatos] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
@@ -119,6 +121,7 @@ export default function AdminDashboard() {
           etiqueta="Modulo Administrador"
           titulo="Panel general de reclutamiento"
           descripcion="Cargando indicadores desde la base de datos..."
+          acciones={<BotonGuiaUso guia={guiaActual} />}
         />
         <div className="aqua-card">
           <div className="card-body text-center py-5 text-muted-aqua">
@@ -137,6 +140,7 @@ export default function AdminDashboard() {
           etiqueta="Modulo Administrador"
           titulo="Panel general de reclutamiento"
           descripcion="No se pudo cargar el resumen operativo."
+          acciones={<BotonGuiaUso guia={guiaActual} />}
         />
         <div className="aqua-card">
           <div className="card-body text-center py-5">
@@ -275,6 +279,7 @@ export default function AdminDashboard() {
               <i className="bi bi-clock-history me-1" aria-hidden="true" />
               Ver historial
             </Link>
+            <BotonGuiaUso guia={guiaActual} />
           </>
         }
       />
