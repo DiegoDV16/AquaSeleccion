@@ -4168,3 +4168,46 @@ padding-bottom: 1.25rem;
     background: #d5dde2;
   }
 }
+
+/* Paginacion: botones separados y con area de clic clara. */
+.pagination {
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.pagination .page-link {
+  min-width: 2.15rem;
+  margin-left: 0;
+  padding: 0.42rem 0.65rem;
+  border: 1px solid var(--aqua-border);
+  border-radius: 8px;
+  color: var(--aqua-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: center;
+  background-color: #fff;
+}
+
+.pagination .page-item .page-link,
+.pagination .page-item:first-child .page-link,
+.pagination .page-item:last-child .page-link {
+  border-radius: 8px;
+}
+
+.pagination .page-link:hover {
+  border-color: var(--aqua-primary-light);
+  background-color: #f2f5f6;
+  color: var(--aqua-primary-dark);
+}
+
+.pagination .page-item.active .page-link {
+  border-color: var(--aqua-primary);
+  background-color: var(--aqua-primary);
+  color: #fff;
+}
+
+.pagination .page-item.disabled .page-link {
+  border-color: var(--aqua-border);
+  background-color: #f7f8f9;
+  color: #9aa6ae;
+}
