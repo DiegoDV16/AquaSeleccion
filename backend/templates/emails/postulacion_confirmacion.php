@@ -13,17 +13,18 @@ $nombre = trim(implode(' ', array_filter([
 ])));
 $cargo = trim((string) ($datos['cargo'] ?? '')) ?: 'No informado';
 $oferta = trim((string) ($datos['oferta'] ?? ''));
+$esInterna = !empty($datos['esInterna']);
 ?>
 <!doctype html>
 <html lang="es">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Postulacion recibida</title>
+    <title><?= $esInterna ? 'Postulacion interna recibida' : 'Postulacion recibida' ?></title>
 </head>
 <body style="margin:0;padding:0;background-color:#f7f7f7;font-family:Arial,Helvetica,sans-serif;color:#26343e;">
     <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">
-        Dimos por recibida tu postulacion en AquaChile.
+        Dimos por recibida tu postulacion<?= $esInterna ? ' interna' : '' ?> en AquaChile.
     </div>
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f7f7f7;padding:24px 12px;">
         <tr>
@@ -37,10 +38,10 @@ $oferta = trim((string) ($datos['oferta'] ?? ''));
                     </tr>
                     <tr>
                         <td style="padding:26px 28px 8px;">
-                            <span style="display:inline-block;padding:5px 10px;border-radius:999px;background:#fff1e9;color:#b33a00;font-size:11px;font-weight:700;text-transform:uppercase;">Postulacion recibida</span>
+                            <span style="display:inline-block;padding:5px 10px;border-radius:999px;background:#fff1e9;color:#b33a00;font-size:11px;font-weight:700;text-transform:uppercase;"><?= $esInterna ? 'Postulacion interna recibida' : 'Postulacion recibida' ?></span>
                             <h1 style="margin:14px 0 8px;font-size:22px;line-height:1.25;color:#425462;">Hola, <?= $escapar($nombre) ?></h1>
                             <p style="margin:0;color:#5f6d77;font-size:14px;line-height:1.6;">
-                                Recibimos correctamente tu postulacion para <strong><?= $escapar($cargo) ?></strong>.
+                                Recibimos correctamente tu postulacion<?= $esInterna ? ' interna' : '' ?> para <strong><?= $escapar($cargo) ?></strong>.
                                 <?php if ($oferta !== ''): ?>
                                     Oferta: <strong><?= $escapar($oferta) ?></strong>.
                                 <?php endif; ?>

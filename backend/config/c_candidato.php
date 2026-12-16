@@ -311,6 +311,20 @@ try {
 }
 
 if ($idUsuario !== null) {
+    try {
+        notificarConfirmacionPostulante([
+            'nombres' => (string) $datosCandidato['nombres'],
+            'apellidoPaterno' => (string) $datosCandidato['apellidoPaterno'],
+            'apellidoMaterno' => (string) $datosCandidato['apellidoMaterno'],
+            'correo' => (string) $datosCandidato['correo'],
+            'cargo' => (string) $datosCandidato['cargo'],
+            'oferta' => '',
+            'codigoSeguimiento' => $codigoSeguimiento,
+            'esInterna' => true,
+        ]);
+    } catch (Throwable $errorConfirmacionInterna) {
+        error_log('No se pudo enviar la confirmacion interna al postulante: ' . $errorConfirmacionInterna->getMessage());
+    }
     exit;
 }
 

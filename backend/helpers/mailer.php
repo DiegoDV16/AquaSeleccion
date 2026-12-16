@@ -268,21 +268,25 @@ function notificarConfirmacionPostulante(array $datos): array
     }
 
     $codigo = (string) ($datos['codigoSeguimiento'] ?? '');
+    $esInterna = !empty($datos['esInterna']);
     ob_start();
     include $plantilla;
     $html = (string) ob_get_clean();
 
-    $asunto = 'Postulacion recibida - AquaSeleccion';
-    $texto = "Hola,\n\nRecibimos tu postulacion en AquaChile.\n"
+    $asunto = $esInterna ? 'Postulacion interna recibida - AquaSeleccion' : 'Postulacion recibida - AquaSeleccion';
+    $tipo = $esInterna ? 'postulacion interna' : 'postulacion';
+    $texto = "Hola,\n\nRecibimos tu {$tipo} en AquaChile.\n"
         . 'Cargo: ' . ($datos['cargo'] ?? '-') . "\n"
         . 'Codigo de seguimiento: ' . $codigo . "\n\n"
         . "El equipo de Personas revisara tus antecedentes.\n";
 
     $resultado = enviarCorreoResend($destino, $asunto, $html, $texto);
     if ($resultado['ok']) {
-        error_log('Confirmacion de postulacion enviada a ' . $destino . ' (Resend ID: ' . ($resultado['id'] ?? 'sin-id') . ')');
+        error_log(($esInterna ? 'Confirmacion de postulacion interna' : 'Confirmacion de postulacion')
+            . ' enviada a ' . $destino . ' (Resend ID: ' . ($resultado['id'] ?? 'sin-id') . ')');
     } else {
-        error_log('No se pudo enviar confirmacion al postulante: ' . ($resultado['mensaje'] ?? 'error'));
+        error_log('No se pudo enviar ' . ($esInterna ? 'confirmacion interna' : 'confirmacion al postulante')
+            . ': ' . ($resultado['mensaje'] ?? 'error'));
     }
 
     return $resultado;
