@@ -23,7 +23,7 @@
   --aqua-muted: #5f6d77;
   --aqua-sidebar-w: 264px;
   --aqua-sidebar-w-collapsed: 76px;
-  --aqua-navbar-h: 64px;
+  --aqua-navbar-h: 90px;
 
   /* Paleta solida para acentos: blanco encima siempre supera 4.5:1 (WCAG AA) */
   --aqua-solid-primary: #425462;
@@ -4121,17 +4121,22 @@ padding-bottom: 1.25rem;
     align-self: flex-start;
     height: calc(100vh - var(--aqua-navbar-h));
     min-height: 0;
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
+    overflow: visible;
     z-index: 1020;
   }
 
-  .aqua-sidebar::-webkit-scrollbar {
+  .aqua-sidebar-scroll {
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .aqua-sidebar-scroll::-webkit-scrollbar {
     width: 6px;
   }
 
-  .aqua-sidebar::-webkit-scrollbar-thumb {
+  .aqua-sidebar-scroll::-webkit-scrollbar-thumb {
     border-radius: 999px;
     background: #d5dde2;
   }

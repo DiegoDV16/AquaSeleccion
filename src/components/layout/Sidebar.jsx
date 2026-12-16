@@ -61,7 +61,7 @@ export default function Sidebar({ colapsado, abierto, onNavegar, onToggleColapsa
         <i className={`bi ${colapsado ? 'bi-chevron-right' : 'bi-chevron-left'}`} aria-hidden="true" />
       </button>
 
-      <div className="flex-grow-1 d-flex flex-column">
+      <div className="aqua-sidebar-scroll flex-grow-1 d-flex flex-column">
         {bloques.map((bloque) => (
           <nav key={bloque.titulo} className="d-flex flex-column py-2" aria-label={bloque.titulo}>
             <p className="sidebar-section-title mb-1">{bloque.titulo}</p>
