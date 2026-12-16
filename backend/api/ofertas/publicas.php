@@ -11,6 +11,12 @@ $q = trim((string) ($_GET['q'] ?? ''));
 $idFamilia = filter_input(INPUT_GET, 'familia', FILTER_VALIDATE_INT);
 $modalidad = trim((string) ($_GET['modalidad'] ?? ''));
 $ubicacion = trim((string) ($_GET['ubicacion'] ?? ''));
+$pagina = max(1, (int) ($_GET['pagina'] ?? 1));
+$porPagina = filter_input(INPUT_GET, 'porPagina', FILTER_VALIDATE_INT);
+if ($porPagina === false || $porPagina === null || $porPagina < 1) {
+    $porPagina = 4;
+}
+$porPagina = min(24, $porPagina);
 
 try {
     $pdo = obtenerConexion();
@@ -25,7 +31,9 @@ try {
         responder(['ok' => true, 'oferta' => $oferta]);
     }
 
-    $where = "o.estado = 'publicada' AND (o.fechaCierre IS NULL OR o.fechaCierre >= CURDATE())";
+    $where = "o.estado = 'publicada'
+              AND (o.fechaCierre IS NULL OR o.fechaCierre >= CURDATE())
+              AND (o.fechaPublicacion IS NULL OR o.fechaPublicacion <= CURDATE())";
     $parametros = [];
 
     if ($q !== '') {
@@ -58,18 +66,48 @@ try {
         $parametros[':ubicacion'] = '%' . mb_strtolower($ubicacion, 'UTF-8') . '%';
     }
 
-    $consulta = $pdo->prepare(
-        "SELECT o.*, c.cargo, c.idFamiliaCargo, f.familiaCargo
-           FROM oferta o
+    $desdeTablas = "FROM oferta o
            INNER JOIN cargo c ON c.idCargo = o.idCargo
            INNER JOIN familiacargo f ON f.idFamiliaCargo = c.idFamiliaCargo
-          WHERE {$where}
-          ORDER BY o.fechaPublicacion DESC, o.idOferta DESC"
+          WHERE {$where}";
+
+    $conteo = $pdo->prepare("SELECT COUNT(*) {$desdeTablas}");
+    $conteo->execute($parametros);
+    $total = (int) $conteo->fetchColumn();
+    $totalPaginas = max(1, (int) ceil($total / $porPagina));
+    $pagina = min($pagina, $totalPaginas);
+    $desde = $total === 0 ? 0 : (($pagina - 1) * $porPagina) + 1;
+    $hasta = min($pagina * $porPagina, $total);
+
+    $consulta = $pdo->prepare(
+        "SELECT o.*, c.cargo, c.idFamiliaCargo, f.familiaCargo
+           {$desdeTablas}
+          ORDER BY (o.fechaPublicacion IS NULL) ASC,
+                   o.fechaPublicacion DESC,
+                   o.creadoEn DESC,
+                   o.idOferta DESC
+          LIMIT :limite OFFSET :desplazamiento"
     );
-    $consulta->execute($parametros);
+    foreach ($parametros as $clave => $valor) {
+        $consulta->bindValue($clave, $valor);
+    }
+    $consulta->bindValue(':limite', $porPagina, PDO::PARAM_INT);
+    $consulta->bindValue(':desplazamiento', ($pagina - 1) * $porPagina, PDO::PARAM_INT);
+    $consulta->execute();
     $ofertas = array_map('normalizarOferta', $consulta->fetchAll());
 
-    responder(['ok' => true, 'ofertas' => $ofertas]);
+    responder([
+        'ok' => true,
+        'ofertas' => $ofertas,
+        'paginacion' => [
+            'pagina' => $pagina,
+            'porPagina' => $porPagina,
+            'total' => $total,
+            'totalPaginas' => $totalPaginas,
+            'desde' => $desde,
+            'hasta' => $hasta,
+        ],
+    ]);
 } catch (PDOException $e) {
     error_log('Error al consultar ofertas publicas: ' . $e->getMessage());
     responder(['ok' => false, 'mensaje' => 'No fue posible consultar las ofertas.'], 500);

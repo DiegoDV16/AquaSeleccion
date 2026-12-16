@@ -3944,3 +3944,77 @@ padding-bottom: 1.25rem;
     grid-template-columns: 1fr;
   }
 }
+
+.ofertas-results-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+}
+
+.ofertas-sort-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--aqua-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.ofertas-sort-note .bi {
+  color: var(--aqua-accent);
+}
+
+.ofertas-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--aqua-border);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(47, 61, 71, 0.06);
+}
+
+.ofertas-pagination-info {
+  color: var(--aqua-muted);
+  font-size: 0.8rem;
+}
+
+.ofertas-pagination .page-link {
+  border-color: var(--aqua-border);
+  color: var(--aqua-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.ofertas-pagination .page-link:hover {
+  border-color: var(--aqua-primary-light);
+  background: #f2f5f6;
+  color: var(--aqua-primary-dark);
+}
+
+.ofertas-pagination .page-item.active .page-link {
+  border-color: var(--aqua-primary);
+  background: var(--aqua-primary);
+  color: #fff;
+}
+
+.ofertas-pagination .page-item.disabled .page-link {
+  color: #9aa6ae;
+  background: #f7f8f9;
+}
+
+@media (max-width: 575.98px) {
+  .ofertas-results-meta {
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+
+  .ofertas-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

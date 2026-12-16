@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom';
 
 import { listarOfertasPublicas } from '../../services/ofertasApi.js';
 
-function formatearMonto(valor) {
-  if (valor === null || valor === undefined) return 'No informado';
+const OFERTAS_POR_PAGINA = 4;
+
+function formatearMonto(valor) {  if (valor === null || valor === undefined) return 'No informado';
   return new Intl.NumberFormat('es-CL', {
     style: 'currency',
     currency: 'CLP',
@@ -19,6 +20,15 @@ export default function Ofertas() {
   const [ubicacion, setUbicacion] = useState('');
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
+  const [pagina, setPagina] = useState(1);
+  const [paginacion, setPaginacion] = useState({
+    pagina: 1,
+    porPagina: OFERTAS_POR_PAGINA,
+    total: 0,
+    totalPaginas: 1,
+    desde: 0,
+    hasta: 0,
+  });
   const hayFiltros = Boolean(busqueda || modalidad || ubicacion);
 
   useEffect(() => {
@@ -26,7 +36,13 @@ export default function Ofertas() {
     setCargando(true);
     setError('');
 
-    listarOfertasPublicas({ q: busqueda, modalidad, ubicacion })
+    listarOfertasPublicas({
+      q: busqueda,
+      modalidad,
+      ubicacion,
+      pagina,
+      porPagina: OFERTAS_POR_PAGINA,
+    })
       .then((respuesta) => {
         if (!vigente) return;
         if (!respuesta?.ok) {
@@ -35,6 +51,12 @@ export default function Ofertas() {
           return;
         }
         setOfertas(respuesta.ofertas ?? []);
+        if (respuesta.paginacion) {
+          setPaginacion(respuesta.paginacion);
+          if (respuesta.paginacion.pagina !== pagina) {
+            setPagina(respuesta.paginacion.pagina);
+          }
+        }
       })
       .catch(() => {
         if (vigente) setError('No fue posible cargar las ofertas.');
@@ -46,13 +68,34 @@ export default function Ofertas() {
     return () => {
       vigente = false;
     };
-  }, [busqueda, modalidad, ubicacion]);
+  }, [busqueda, modalidad, ubicacion, pagina]);
 
   function limpiarFiltros() {
     setBusqueda('');
     setModalidad('');
     setUbicacion('');
+    setPagina(1);
   }
+
+  function actualizarBusqueda(valor) {
+    setBusqueda(valor);
+    setPagina(1);
+  }
+
+  function actualizarModalidad(valor) {
+    setModalidad(valor);
+    setPagina(1);
+  }
+
+  function actualizarUbicacion(valor) {
+    setUbicacion(valor);
+    setPagina(1);
+  }
+
+  const paginasVisibles = Array.from(
+    { length: Math.min(5, paginacion.totalPaginas) },
+    (_, indice) => Math.max(1, Math.min(pagina - 2, paginacion.totalPaginas - 4)) + indice,
+  );
 
   return (
     <div className="public-page d-flex flex-column min-vh-100">
@@ -115,7 +158,7 @@ export default function Ofertas() {
                       className="form-control"
                       placeholder="Cargo, familia, ubicación o palabra clave"
                       value={busqueda}
-                      onChange={(evento) => setBusqueda(evento.target.value)}
+                      onChange={(evento) => actualizarBusqueda(evento.target.value)}
                     />
                   </div>
                 </div>
@@ -125,7 +168,7 @@ export default function Ofertas() {
                     id="modalidad-ofertas"
                     className="form-select"
                     value={modalidad}
-                    onChange={(evento) => setModalidad(evento.target.value)}
+                    onChange={(evento) => actualizarModalidad(evento.target.value)}
                   >
                     <option value="">Todas</option>
                     <option value="presencial">Presencial</option>
@@ -143,7 +186,7 @@ export default function Ofertas() {
                       className="form-control"
                       placeholder="Puerto Montt, Calbuco..."
                       value={ubicacion}
-                      onChange={(evento) => setUbicacion(evento.target.value)}
+                      onChange={(evento) => actualizarUbicacion(evento.target.value)}
                     />
                   </div>
                 </div>
@@ -159,9 +202,15 @@ export default function Ofertas() {
               <h2>Ofertas disponibles</h2>
             </div>
             {!cargando && (
-              <span className="ofertas-results-count" aria-live="polite">
-                {ofertas.length} {ofertas.length === 1 ? 'oferta encontrada' : 'ofertas encontradas'}
-              </span>
+              <div className="ofertas-results-meta">
+                <span className="ofertas-sort-note">
+                  <i className="bi bi-sort-down" aria-hidden="true" />
+                  Más recientes primero
+                </span>
+                <span className="ofertas-results-count" aria-live="polite">
+                  {paginacion.total} {paginacion.total === 1 ? 'oferta encontrada' : 'ofertas encontradas'}
+                </span>
+              </div>
             )}
           </div>
 
@@ -184,7 +233,8 @@ export default function Ofertas() {
               )}
             </div>
           ) : (
-            <div className="row g-4 ofertas-grid">
+            <>
+              <div className="row g-4 ofertas-grid">
               {ofertas.map((oferta) => (
                 <div className="col-12 col-xxl-6" key={oferta.id}>
                   <article className="aqua-card oferta-card h-100">
@@ -236,7 +286,48 @@ export default function Ofertas() {
                   </article>
                 </div>
               ))}
-            </div>
+              </div>
+
+              {paginacion.totalPaginas > 1 && (
+                <nav className="ofertas-pagination" aria-label="Paginacion de ofertas">
+                  <span className="ofertas-pagination-info">
+                    Mostrando {paginacion.desde}–{paginacion.hasta} de {paginacion.total} ofertas
+                  </span>
+                  <ul className="pagination pagination-sm mb-0">
+                    <li className={`page-item ${pagina <= 1 ? 'disabled' : ''}`}>
+                      <button
+                        type="button"
+                        className="page-link"
+                        onClick={() => setPagina((actual) => Math.max(1, actual - 1))}
+                      >
+                        Anterior
+                      </button>
+                    </li>
+                    {paginasVisibles.map((numero) => (
+                      <li key={numero} className={`page-item ${pagina === numero ? 'active' : ''}`}>
+                        <button
+                          type="button"
+                          className="page-link"
+                          onClick={() => setPagina(numero)}
+                          aria-current={pagina === numero ? 'page' : undefined}
+                        >
+                          {numero}
+                        </button>
+                      </li>
+                    ))}
+                    <li className={`page-item ${pagina >= paginacion.totalPaginas ? 'disabled' : ''}`}>
+                      <button
+                        type="button"
+                        className="page-link"
+                        onClick={() => setPagina((actual) => Math.min(paginacion.totalPaginas, actual + 1))}
+                      >
+                        Siguiente
+                      </button>
+                    </li>
+                  </ul>
+                </nav>
+              )}
+            </>
           )}
         </div>
       </main>
