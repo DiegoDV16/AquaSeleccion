@@ -175,24 +175,60 @@ function enviarInvitacionGoogle(
     int $idEvaluador,
     string $correoPostulante,
     string $enlaceMeet,
-    array $config
+    array $config,
+    array $datos = []
 ): void {
     $google = obtenerTokenGoogle($pdo, $idEvaluador, $config);
 
-    $fechaHoraEnvio = (new DateTimeImmutable('now', new DateTimeZone('America/Santiago')))
-        ->format('d/m/Y H:i:s');
+    $fechaTexto = '';
+    $horaTexto = '';
+    if (!empty($datos['fecha'])) {
+        $fechaObjeto = DateTimeImmutable::createFromFormat('!Y-m-d', (string) $datos['fecha']);
+        $fechaTexto = $fechaObjeto instanceof DateTimeImmutable
+            ? $fechaObjeto->format('d/m/Y')
+            : (string) $datos['fecha'];
+    }
+    if (!empty($datos['hora'])) {
+        $horaTexto = substr((string) $datos['hora'], 0, 5);
+    }
+
+    $plantilla = __DIR__ . '/../templates/emails/invitacion_meet.php';
+    if (is_file($plantilla)) {
+        ob_start();
+        include $plantilla;
+        $html = (string) ob_get_clean();
+    } else {
+        $html = '<p>Has sido invitado a una entrevista psicolaboral.</p><p><a href="'
+            . htmlspecialchars($enlaceMeet, ENT_QUOTES, 'UTF-8') . '">Ingresar a Google Meet</a></p>';
+    }
+
+    $nombre = trim((string) ($datos['candidato'] ?? ''));
+    $texto = ($nombre !== '' ? 'Hola, ' . $nombre . ".\n\n" : "Hola.\n\n")
+        . "Te invito a una entrevista psicolaboral en AquaChile.\n";
+    if ($fechaTexto !== '' || $horaTexto !== '') {
+        $texto .= 'Fecha y hora: ' . trim($fechaTexto . ' ' . $horaTexto) . " (hora de Chile).\n";
+    }
+    $texto .= "Conéctate entre 5 y 10 minutos antes y revisa tu micrófono y cámara.\n\n"
+        . $enlaceMeet . "\n";
+
     $asunto = 'Citación a entrevista psicolaboral - AquaSeleccion';
-    $cuerpo = "¡Has sido citado para la entrevista psicolaboral el {$fechaHoraEnvio} (hora de Chile)!\r\n\r\n"
-        . "Recuerda ser puntual, conectarte entre 5 y 10 minutos antes y contar con micrófono y cámara disponibles al momento de ingresar.\r\n\r\n"
-        . $enlaceMeet;
+    $boundary = 'aqua-' . bin2hex(random_bytes(12));
     $mensaje = 'To: ' . $correoPostulante . "\r\n"
         . 'From: ' . $google['correo'] . "\r\n"
         . 'Reply-To: ' . $google['correo'] . "\r\n"
         . 'Subject: =?UTF-8?B?' . base64_encode($asunto) . "?=\r\n"
         . "MIME-Version: 1.0\r\n"
+        . 'Content-Type: multipart/alternative; boundary="' . $boundary . "\"\r\n\r\n"
+        . '--' . $boundary . "\r\n"
         . "Content-Type: text/plain; charset=UTF-8\r\n"
         . "Content-Transfer-Encoding: base64\r\n\r\n"
-        . chunk_split(base64_encode($cuerpo));
+        . chunk_split(base64_encode($texto))
+        . '--' . $boundary . "\r\n"
+        . "Content-Type: text/html; charset=UTF-8\r\n"
+        . "Content-Transfer-Encoding: base64\r\n\r\n"
+        . chunk_split(base64_encode($html))
+        . '--' . $boundary . "--\r\n";
+
     $raw = rtrim(strtr(base64_encode($mensaje), '+/', '-_'), '=');
     googleOAuthRequest(
         'https://gmail.googleapis.com/gmail/v1/users/me/messages/send',

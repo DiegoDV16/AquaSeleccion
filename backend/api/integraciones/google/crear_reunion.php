@@ -83,7 +83,7 @@ try {
 
     $correoEnviado = true;
     try {
-        enviarInvitacionGoogle($pdo, $idEvaluador, $fila['correoPostulante'], $urlMeet, $config);
+        enviarInvitacionGoogle($pdo, $idEvaluador, $fila['correoPostulante'], $urlMeet, $config, $datosEvento);
     } catch (Throwable $errorCorreo) {
         $correoEnviado = false;
         error_log('Reserva Meet creada, pero fallo el correo: ' . $errorCorreo->getMessage());

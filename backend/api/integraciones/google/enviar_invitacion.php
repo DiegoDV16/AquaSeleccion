@@ -31,7 +31,12 @@ try {
     $pdo = obtenerConexion();
     $consulta = $pdo->prepare(
         'SELECT c.correo AS correoPostulante,
-                s.estadoSolicitudEvaluacion
+                c.nombres,
+                c.apellidoPaterno,
+                c.apellidoMaterno,
+                s.estadoSolicitudEvaluacion,
+                s.fechaEntrevista,
+                s.horaEntrevista
            FROM solicitudevaluacion s
            INNER JOIN candidato c ON c.idCandidato = s.idCandidato
           WHERE s.idSolicitudEvaluacion = :idSolicitud
@@ -58,7 +63,16 @@ try {
         $idEvaluador,
         (string) $fila['correoPostulante'],
         $enlaceMeet,
-        $config
+        $config,
+        [
+            'candidato' => trim(implode(' ', array_filter([
+                (string) ($fila['nombres'] ?? ''),
+                (string) ($fila['apellidoPaterno'] ?? ''),
+                (string) ($fila['apellidoMaterno'] ?? ''),
+            ]))),
+            'fecha' => (string) ($fila['fechaEntrevista'] ?? ''),
+            'hora' => (string) ($fila['horaEntrevista'] ?? ''),
+        ]
     );
 
     responder(['ok' => true, 'mensaje' => 'La invitacion fue enviada desde la cuenta de Google conectada.']);
