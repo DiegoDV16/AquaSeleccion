@@ -208,6 +208,10 @@ body {
 }
 
 /* Pestaña circular sobre el borde derecho del sidebar */
+.sidebar-collapse-row {
+  display: none;
+}
+
 .sidebar-collapse-toggle {
   position: absolute;
   top: 50%;
@@ -225,6 +229,26 @@ body {
   color: var(--aqua-primary);
   box-shadow: var(--aqua-shadow);
   transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-collapse-row .sidebar-collapse-toggle {
+  position: static;
+  display: inline-flex;
+  transform: none;
+}
+
+@media (min-width: 992px) {
+  .sidebar-collapse-row {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0.65rem 0.65rem 0;
+  }
+
+  .aqua-sidebar.collapsed .sidebar-collapse-row {
+    justify-content: center;
+    padding-right: 0;
+    padding-left: 0;
+  }
 }
 
 .sidebar-collapse-toggle:hover,

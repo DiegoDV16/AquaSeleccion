@@ -50,16 +50,18 @@ export default function Sidebar({ colapsado, abierto, onNavegar, onToggleColapsa
         .join(' ')}
       aria-label="Menu de navegacion por modulo"
     >
-      <button
-        type="button"
-        className="sidebar-collapse-toggle d-none d-lg-inline-flex"
-        onClick={onToggleColapsado}
-        aria-label={colapsado ? 'Expandir menu lateral' : 'Plegar menu lateral'}
-        aria-expanded={!colapsado}
-        aria-controls="sidebar-aquaseleccion"
-      >
-        <i className={`bi ${colapsado ? 'bi-chevron-right' : 'bi-chevron-left'}`} aria-hidden="true" />
-      </button>
+      <div className="sidebar-collapse-row">
+        <button
+          type="button"
+          className="sidebar-collapse-toggle"
+          onClick={onToggleColapsado}
+          aria-label={colapsado ? 'Expandir menu lateral' : 'Plegar menu lateral'}
+          aria-expanded={!colapsado}
+          aria-controls="sidebar-aquaseleccion"
+        >
+          <i className={`bi ${colapsado ? 'bi-chevron-right' : 'bi-chevron-left'}`} aria-hidden="true" />
+        </button>
+      </div>
 
       <div className="aqua-sidebar-scroll flex-grow-1 d-flex flex-column">
         {bloques.map((bloque) => (
