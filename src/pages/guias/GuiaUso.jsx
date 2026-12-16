@@ -8,7 +8,6 @@ export default function GuiaUso({ guia, modulo, descripcion, archivo, secciones 
         etiqueta={`Módulo ${modulo}`}
         titulo="Guía de uso"
         descripcion={descripcion}
-        acciones={<BotonGuiaUso guia={guia} etiqueta="Descargar guía" className="btn btn-aqua btn-sm" />}
       />
 
       <div className="row g-4 align-items-start">
