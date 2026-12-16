@@ -23,6 +23,30 @@ function responder(int $estado, string $mensaje, array $extra = []): void
     exit;
 }
 
+function responderTemprano(int $estado, string $mensaje, array $extra = []): void
+{
+    ignore_user_abort(true);
+    $cuerpo = json_encode([
+        'ok' => $estado >= 200 && $estado < 300,
+        'mensaje' => $mensaje,
+        ...$extra,
+    ], JSON_UNESCAPED_UNICODE);
+
+    http_response_code($estado);
+    header('Content-Type: application/json; charset=utf-8');
+    header('Content-Length: ' . strlen($cuerpo));
+    echo $cuerpo;
+
+    while (ob_get_level() > 0) {
+        ob_end_flush();
+    }
+    flush();
+
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_write_close();
+    }
+}
+
 set_error_handler(static function (int $nivel, string $mensaje, string $archivo, int $linea): bool {
     if (!(error_reporting() & $nivel)) {
         return false;
@@ -255,19 +279,39 @@ if (!$datosCandidato) {
     throw new RuntimeException('No se pudo recuperar la postulación recién creada.');
 }
 
-subirCvADrive(
-    $destinoCv,
-    nombreSeguroDrive(
-        trim($nombres . ' ' . $apellidoPaterno . ' ' . $apellidoMaterno)
-    ),
-    'CV_' . $codigoSeguimiento . '.' . $extensionCv,
-    $mimeCv
-);
+$nombreCarpetaDrive = nombreSeguroDrive(trim($nombres . ' ' . $apellidoPaterno . ' ' . $apellidoMaterno));
 
 $pdo->commit();
 
 if ($idUsuario !== null) {
-    responder(201, 'Postulación interna registrada correctamente.', ['codigoSeguimiento' => $codigoSeguimiento]);
+    responderTemprano(201, 'Postulación interna registrada correctamente.', ['codigoSeguimiento' => $codigoSeguimiento]);
+} else {
+    responderTemprano(
+        201,
+        'Tu postulación fue enviada correctamente. Código de seguimiento: ' . $codigoSeguimiento
+            . '. El equipo de Personas revisará tus antecedentes.',
+        [
+            'codigoSeguimiento' => $codigoSeguimiento,
+            'idOferta' => $idOferta,
+            'carpetaPostulacion' => $carpetaPostulacion,
+        ]
+    );
+}
+
+try {
+    subirCvADrive(
+        $destinoCv,
+        $nombreCarpetaDrive,
+        'CV_' . $codigoSeguimiento . '.' . $extensionCv,
+        $mimeCv
+    );
+    error_log('CV enviado a Drive: carpeta "' . $nombreCarpetaDrive . '", archivo CV_' . $codigoSeguimiento . '.' . $extensionCv);
+} catch (Throwable $errorDrive) {
+    error_log('No se pudo enviar el CV a Drive para ' . $codigoSeguimiento . ': ' . $errorDrive->getMessage());
+}
+
+if ($idUsuario !== null) {
+    exit;
 }
 
 try {
@@ -300,20 +344,10 @@ try {
         'observaciones' => (string) $datosCandidato['observaciones'],
     ]);
 } catch (Throwable $errorCorreo) {
-    // La postulación ya quedó registrada: un fallo de correo no debe perderla.
-    error_log('No se pudo notificar la postulación al analista: ' . $errorCorreo->getMessage());
+    error_log('No se pudo notificar la postulacion al analista: ' . $errorCorreo->getMessage());
 }
 
-responder(
-    201,
-    'Tu postulación fue enviada correctamente. Código de seguimiento: ' . $codigoSeguimiento
-        . '. El equipo de Personas revisará tus antecedentes.',
-    [
-        'codigoSeguimiento' => $codigoSeguimiento,
-        'idOferta' => $idOferta,
-        'carpetaPostulacion' => $carpetaPostulacion,
-    ]
-);
+exit;
 } catch (Throwable $e) {
     restore_error_handler();
 
