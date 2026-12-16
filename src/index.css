@@ -3644,3 +3644,303 @@ padding-bottom: 1.25rem;
     margin-left: 1.9rem;
   }
 }
+/* --------------------------------------------------------------------------
+   Portal publico de ofertas laborales
+   -------------------------------------------------------------------------- */
+.ofertas-page {
+  padding: 2rem 0 4rem;
+}
+
+.ofertas-page .container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.ofertas-page .public-hero {
+  margin: 0;
+  padding: 2.35rem;
+}
+
+.ofertas-page .alert {
+  margin: 0;
+}
+
+.ofertas-panel-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.45rem 1.65rem;
+  border-bottom: 1px solid var(--aqua-border);
+  background: linear-gradient(135deg, #fff 0%, #fafbfc 100%);
+}
+
+.ofertas-panel-head h2,
+.ofertas-results-head h2 {
+  margin: 0.2rem 0 0;
+  color: var(--aqua-primary-dark);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.ofertas-panel-head p {
+  margin: 0.3rem 0 0;
+  color: var(--aqua-muted);
+  font-size: 0.84rem;
+}
+
+.ofertas-filter-panel {
+  overflow: hidden;
+  border: 1px solid var(--aqua-border);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 12px 34px rgba(47, 61, 71, 0.08);
+}
+
+.ofertas-filter-body {
+  padding: 1.35rem 1.65rem 1.5rem;
+}
+
+.ofertas-filter-body .form-label {
+  margin-bottom: 0.4rem;
+  color: var(--aqua-primary-dark);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.ofertas-filter-body .form-control,
+.ofertas-filter-body .form-select {
+  min-height: 44px;
+  border-color: var(--aqua-border);
+  border-radius: 10px;
+  font-size: 0.88rem;
+}
+
+.ofertas-filter-body .form-control:focus,
+.ofertas-filter-body .form-select:focus {
+  border-color: var(--aqua-primary-light);
+  box-shadow: 0 0 0 0.2rem rgba(66, 84, 98, 0.14);
+}
+
+.ofertas-filter-body .input-group-text {
+  border-color: var(--aqua-border);
+  border-radius: 10px 0 0 10px;
+  background: #f7f8f9;
+  color: var(--aqua-primary);
+}
+
+.ofertas-results-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.25rem 0.25rem 0;
+}
+
+.ofertas-results-count {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid #f4d4c5;
+  border-radius: 999px;
+  background: #fff6f1;
+  color: #a83a00;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ofertas-state {
+  padding: 3rem 1.5rem;
+  border: 1px solid var(--aqua-border);
+  border-radius: 18px;
+  background: #fff;
+  color: var(--aqua-muted);
+  text-align: center;
+  box-shadow: 0 12px 34px rgba(47, 61, 71, 0.06);
+}
+
+.ofertas-state-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  margin-bottom: 1rem;
+  border-radius: 50%;
+  background: #eef2f4;
+  color: var(--aqua-primary);
+  font-size: 1.35rem;
+}
+
+.ofertas-state h3 {
+  margin: 0 0 0.35rem;
+  color: var(--aqua-primary-dark);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.ofertas-state p {
+  margin: 0 0 1rem;
+  font-size: 0.86rem;
+}
+
+.oferta-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 18px;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.oferta-card::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--aqua-primary-dark), var(--aqua-primary-light));
+  content: '';
+}
+
+.oferta-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 38px rgba(47, 61, 71, 0.12);
+}
+
+.oferta-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1.15rem;
+  padding: 1.65rem;
+}
+
+.oferta-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.oferta-card-heading {
+  min-width: 0;
+}
+
+.oferta-card-heading h2 {
+  margin: 0.15rem 0 0.65rem;
+  color: var(--aqua-primary-dark);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.oferta-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.85rem;
+  color: var(--aqua-muted);
+  font-size: 0.8rem;
+}
+
+.oferta-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.oferta-card-aside {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.55rem;
+  text-align: right;
+}
+
+.oferta-description {
+  margin: 0;
+  color: #45535d;
+  font-size: 0.88rem;
+  line-height: 1.65;
+}
+
+.oferta-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.25rem;
+  margin: 0;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--aqua-border);
+}
+
+.oferta-details dt {
+  margin-bottom: 0.3rem;
+  color: var(--aqua-primary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+
+.oferta-details dd {
+  margin: 0;
+  color: var(--aqua-muted);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 575.98px) {
+  .ofertas-page {
+    padding: 1.15rem 0 2.5rem;
+  }
+
+  .ofertas-page .container {
+    gap: 1.25rem;
+  }
+
+  .ofertas-page .public-hero {
+    padding: 1.5rem;
+  }
+
+  .ofertas-panel-head {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 1.15rem 1.15rem;
+  }
+
+  .ofertas-filter-body {
+    padding: 1.15rem;
+  }
+
+  .ofertas-results-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .oferta-card-body {
+    padding: 1.25rem;
+  }
+
+  .oferta-card-top {
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .oferta-card-aside {
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: wrap;
+    text-align: left;
+  }
+
+  .oferta-details {
+    grid-template-columns: 1fr;
+  }
+}

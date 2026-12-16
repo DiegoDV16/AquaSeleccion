@@ -19,6 +19,7 @@ export default function Ofertas() {
   const [ubicacion, setUbicacion] = useState('');
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
+  const hayFiltros = Boolean(busqueda || modalidad || ubicacion);
 
   useEffect(() => {
     let vigente = true;
@@ -47,6 +48,12 @@ export default function Ofertas() {
     };
   }, [busqueda, modalidad, ubicacion]);
 
+  function limpiarFiltros() {
+    setBusqueda('');
+    setModalidad('');
+    setUbicacion('');
+  }
+
   return (
     <div className="public-page d-flex flex-column min-vh-100">
       <header className="public-header">
@@ -69,9 +76,9 @@ export default function Ofertas() {
         </div>
       </header>
 
-      <main className="public-main flex-grow-1 py-4 py-lg-5">
+      <main className="public-main ofertas-page flex-grow-1">
         <div className="container">
-          <section className="public-hero mb-4">
+          <section className="public-hero ofertas-hero">
             <span className="public-hero-badge">
               <i className="bi bi-briefcase" aria-hidden="true" />
               Ofertas vigentes
@@ -82,19 +89,35 @@ export default function Ofertas() {
             </p>
           </section>
 
-          <div className="aqua-card mb-4">
-            <div className="card-body">
-              <div className="row g-2 align-items-end">
+          <section className="ofertas-filter-panel" aria-labelledby="titulo-filtros-ofertas">
+            <div className="ofertas-panel-head">
+              <div>
+                <span className="public-eyebrow">Explora las vacantes</span>
+                <h2 id="titulo-filtros-ofertas">Encuentra la oferta que buscas</h2>
+                <p>Filtra por cargo, modalidad o ubicación para acotar los resultados.</p>
+              </div>
+              {hayFiltros && (
+                <button type="button" className="btn btn-soft btn-sm" onClick={limpiarFiltros}>
+                  <i className="bi bi-x-circle me-1" aria-hidden="true" />
+                  Limpiar filtros
+                </button>
+              )}
+            </div>
+            <div className="ofertas-filter-body">
+              <div className="row g-3 align-items-end">
                 <div className="col-lg-5">
                   <label className="form-label" htmlFor="buscar-ofertas">Buscar oferta</label>
-                  <input
-                    id="buscar-ofertas"
-                    type="search"
-                    className="form-control"
-                    placeholder="Cargo, familia, ubicación o palabra clave"
-                    value={busqueda}
-                    onChange={(evento) => setBusqueda(evento.target.value)}
-                  />
+                  <div className="input-group">
+                    <span className="input-group-text"><i className="bi bi-search" aria-hidden="true" /></span>
+                    <input
+                      id="buscar-ofertas"
+                      type="search"
+                      className="form-control"
+                      placeholder="Cargo, familia, ubicación o palabra clave"
+                      value={busqueda}
+                      onChange={(evento) => setBusqueda(evento.target.value)}
+                    />
+                  </div>
                 </div>
                 <div className="col-md-3">
                   <label className="form-label" htmlFor="modalidad-ofertas">Modalidad</label>
@@ -112,78 +135,103 @@ export default function Ofertas() {
                 </div>
                 <div className="col-md-4">
                   <label className="form-label" htmlFor="ubicacion-ofertas">Ubicación</label>
-                  <input
-                    id="ubicacion-ofertas"
-                    type="search"
-                    className="form-control"
-                    placeholder="Puerto Montt, Calbuco..."
-                    value={ubicacion}
-                    onChange={(evento) => setUbicacion(evento.target.value)}
-                  />
+                  <div className="input-group">
+                    <span className="input-group-text"><i className="bi bi-geo-alt" aria-hidden="true" /></span>
+                    <input
+                      id="ubicacion-ofertas"
+                      type="search"
+                      className="form-control"
+                      placeholder="Puerto Montt, Calbuco..."
+                      value={ubicacion}
+                      onChange={(evento) => setUbicacion(evento.target.value)}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          </section>
 
           {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
+          <div className="ofertas-results-head">
+            <div>
+              <span className="public-eyebrow">Resultados</span>
+              <h2>Ofertas disponibles</h2>
+            </div>
+            {!cargando && (
+              <span className="ofertas-results-count" aria-live="polite">
+                {ofertas.length} {ofertas.length === 1 ? 'oferta encontrada' : 'ofertas encontradas'}
+              </span>
+            )}
+          </div>
+
           {cargando ? (
-            <div className="text-center py-5 text-muted-aqua">
+            <div className="ofertas-state">
               <div className="spinner-border text-primary mb-3" role="status" aria-hidden="true" />
               <p className="mb-0">Cargando ofertas...</p>
             </div>
           ) : ofertas.length === 0 ? (
-            <div className="alert alert-info" role="status">
-              No hay ofertas publicadas que coincidan con los filtros seleccionados.
+            <div className="ofertas-state">
+              <span className="ofertas-state-icon" aria-hidden="true">
+                <i className="bi bi-briefcase" />
+              </span>
+              <h3>No encontramos ofertas con esos filtros</h3>
+              <p>Prueba con otras palabras o limpia los filtros para ver todas las vacantes.</p>
+              {hayFiltros && (
+                <button type="button" className="btn btn-soft btn-sm" onClick={limpiarFiltros}>
+                  Ver todas las ofertas
+                </button>
+              )}
             </div>
           ) : (
-            <div className="row g-4">
+            <div className="row g-4 ofertas-grid">
               {ofertas.map((oferta) => (
-                <div className="col-12" key={oferta.id}>
-                  <article className="aqua-card h-100">
-                    <div className="card-body">
-                      <div className="d-flex flex-column flex-lg-row justify-content-between gap-3">
-                        <div>
+                <div className="col-12 col-xxl-6" key={oferta.id}>
+                  <article className="aqua-card oferta-card h-100">
+                    <div className="card-body oferta-card-body">
+                      <div className="oferta-card-top">
+                        <div className="oferta-card-heading">
                           <span className="public-eyebrow">{oferta.codigo} · {oferta.familiaCargo}</span>
-                          <h2 className="h4 mb-1">{oferta.titulo}</h2>
-                          <p className="text-muted-aqua mb-2">
-                            <i className="bi bi-geo-alt me-1" aria-hidden="true" />{oferta.ubicacion}
-                            <span className="mx-2">·</span>
-                            <i className="bi bi-briefcase me-1" aria-hidden="true" />{oferta.cargo}
-                            <span className="mx-2">·</span>
-                            <i className="bi bi-laptop me-1" aria-hidden="true" />{oferta.modalidad}
-                          </p>
-                          <p className="mb-3">{oferta.descripcion}</p>
-                        </div>
-                        <div className="text-lg-end">
-                          <span className="badge bg-tint-success mb-2">{oferta.vacantes} {oferta.vacantes === 1 ? 'vacante' : 'vacantes'}</span>
-                          <div className="small text-muted-aqua">
-                            {oferta.fechaCierre ? `Cierre: ${oferta.fechaCierre}` : 'Sin fecha de cierre'}
+                          <h2>{oferta.titulo}</h2>
+                          <div className="oferta-meta">
+                            <span><i className="bi bi-geo-alt" aria-hidden="true" />{oferta.ubicacion}</span>
+                            <span><i className="bi bi-briefcase" aria-hidden="true" />{oferta.cargo}</span>
+                            <span><i className="bi bi-laptop" aria-hidden="true" />{oferta.modalidad}</span>
                           </div>
-                          <Link to={`/postular?oferta=${oferta.id}`} className="btn btn-aqua btn-sm mt-3">
+                        </div>
+                        <div className="oferta-card-aside">
+                          <span className="badge bg-tint-success">
+                            {oferta.vacantes} {oferta.vacantes === 1 ? 'vacante' : 'vacantes'}
+                          </span>
+                          <small className="text-muted-aqua">
+                            {oferta.fechaCierre ? `Cierre: ${oferta.fechaCierre}` : 'Sin fecha de cierre'}
+                          </small>
+                          <Link to={`/postular?oferta=${oferta.id}`} className="btn btn-aqua btn-sm">
                             <i className="bi bi-send me-1" aria-hidden="true" />Postular
                           </Link>
                         </div>
                       </div>
 
-                      <div className="row g-3 mt-2 small">
-                        <div className="col-md-3">
-                          <strong>Rango salarial</strong>
-                          <div>{formatearMonto(oferta.salarioMin)} – {formatearMonto(oferta.salarioMax)}</div>
+                      <p className="oferta-description">{oferta.descripcion}</p>
+
+                      <dl className="oferta-details">
+                        <div>
+                          <dt>Rango salarial</dt>
+                          <dd>{formatearMonto(oferta.salarioMin)} – {formatearMonto(oferta.salarioMax)}</dd>
                         </div>
-                        <div className="col-md-3">
-                          <strong>Requisitos</strong>
-                          <div>{oferta.requisitos || 'No informados'}</div>
+                        <div>
+                          <dt>Requisitos</dt>
+                          <dd>{oferta.requisitos || 'No informados'}</dd>
                         </div>
-                        <div className="col-md-3">
-                          <strong>Funciones</strong>
-                          <div>{oferta.funciones || 'No informadas'}</div>
+                        <div>
+                          <dt>Funciones</dt>
+                          <dd>{oferta.funciones || 'No informadas'}</dd>
                         </div>
-                        <div className="col-md-3">
-                          <strong>Beneficios</strong>
-                          <div>{oferta.beneficios || 'No informados'}</div>
+                        <div>
+                          <dt>Beneficios</dt>
+                          <dd>{oferta.beneficios || 'No informados'}</dd>
                         </div>
-                      </div>
+                      </dl>
                     </div>
                   </article>
                 </div>
