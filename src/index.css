@@ -4041,3 +4041,27 @@ padding-bottom: 1.25rem;
 .guia-download-card small {
   font-size: 0.72rem;
 }
+
+/* Menú lateral fijo en escritorio: el dashboard permanece visible al navegar. */
+@media (min-width: 992px) {
+  .aqua-sidebar {
+    position: sticky;
+    top: var(--aqua-navbar-h);
+    align-self: flex-start;
+    height: calc(100vh - var(--aqua-navbar-h));
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    z-index: 1020;
+  }
+
+  .aqua-sidebar::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .aqua-sidebar::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: #d5dde2;
+  }
+}
