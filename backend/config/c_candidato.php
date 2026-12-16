@@ -258,8 +258,7 @@ if (!$datosCandidato) {
 subirCvADrive(
     $destinoCv,
     nombreSeguroDrive(
-        ($ofertaSeleccionada['codigo'] ?? 'SIN-OFERTA') . ' - ' . $codigoSeguimiento . ' - '
-        . $apellidoPaterno . ' ' . $apellidoMaterno . ' ' . $nombres
+        trim($nombres . ' ' . $apellidoPaterno . ' ' . $apellidoMaterno)
     ),
     'CV_' . $codigoSeguimiento . '.' . $extensionCv,
     $mimeCv
