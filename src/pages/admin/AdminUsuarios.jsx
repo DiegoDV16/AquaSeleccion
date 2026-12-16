@@ -392,7 +392,7 @@ export default function AdminUsuarios() {
               Solo lectura
             </span>
           ) : (
-            <button type="button" className="btn btn-success btn-sm" onClick={abrirModalCrear}>
+            <button type="button" className="btn btn-aqua btn-sm" onClick={abrirModalCrear}>
               <i className="bi bi-person-plus me-1" aria-hidden="true" />
               Nuevo usuario
             </button>
@@ -704,7 +704,7 @@ export default function AdminUsuarios() {
                     <button type="button" className="btn btn-outline-secondary" onClick={cerrarModalCrear} disabled={guardandoCrear}>
                       Cancelar
                     </button>
-                    <button type="submit" className="btn btn-success" disabled={guardandoCrear}>
+                    <button type="submit" className="btn btn-aqua" disabled={guardandoCrear}>
                       {guardandoCrear ? (
                         <>
                           <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true" />
@@ -863,7 +863,7 @@ export default function AdminUsuarios() {
                     <button type="button" className="btn btn-outline-secondary" onClick={cerrarModalEditar} disabled={guardandoEditar}>
                       Cancelar
                     </button>
-                    <button type="submit" className="btn btn-warning" disabled={guardandoEditar}>
+                    <button type="submit" className="btn btn-aqua" disabled={guardandoEditar}>
                       {guardandoEditar ? (
                         <>
                           <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true" />
@@ -936,7 +936,7 @@ export default function AdminUsuarios() {
                   </button>
                   <form method="POST" action="backend/api/usuarios/d_usuario.php" onSubmit={(e) => { e.preventDefault(); manejarEliminar(); }} style={{ display: 'inline' }} encType="application/x-www-form-urlencoded">
                     <input type="hidden" name="idUsuario" value={usuarioEliminar?.id || ''} />
-                    <button type="submit" className="btn btn-danger" disabled={eliminando}>
+                    <button type="submit" className="btn btn-outline-danger" disabled={eliminando}>
                       {eliminando ? (
                         <>
                           <span className="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true" />
