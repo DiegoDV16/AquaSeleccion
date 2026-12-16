@@ -239,15 +239,18 @@ body {
 
 @media (min-width: 992px) {
   .sidebar-collapse-row {
+    position: absolute;
+    top: 50%;
+    right: 0.55rem;
+    z-index: 5;
     display: flex;
     justify-content: flex-end;
-    padding: 0.65rem 0.65rem 0;
+    padding: 0;
+    transform: translateY(-50%);
   }
 
   .aqua-sidebar.collapsed .sidebar-collapse-row {
-    justify-content: center;
-    padding-right: 0;
-    padding-left: 0;
+    right: 0.55rem;
   }
 }
 
