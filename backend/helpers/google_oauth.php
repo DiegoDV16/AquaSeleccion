@@ -251,13 +251,9 @@ function crearEventoMeetGoogle(PDO $pdo, int $idEvaluador, array $datos, array $
     $fin = $inicio->modify('+60 minutes');
 
     $asistentes = [];
-    foreach (array_unique(array_filter([
-        trim((string) ($datos['correoPostulante'] ?? '')),
-        trim((string) ($datos['correoEvaluador'] ?? '')),
-    ])) as $correo) {
-        if (filter_var($correo, FILTER_VALIDATE_EMAIL)) {
-            $asistentes[] = ['email' => $correo];
-        }
+    $correoPostulanteEvento = trim((string) ($datos['correoPostulante'] ?? ''));
+    if (filter_var($correoPostulanteEvento, FILTER_VALIDATE_EMAIL)) {
+        $asistentes[] = ['email' => $correoPostulanteEvento];
     }
 
     $evento = [
@@ -302,13 +298,9 @@ function actualizarEventoMeetGoogle(
     $fin = $inicio->modify('+60 minutes');
 
     $asistentes = [];
-    foreach (array_unique(array_filter([
-        trim((string) ($datos['correoPostulante'] ?? '')),
-        trim((string) ($datos['correoEvaluador'] ?? '')),
-    ])) as $correo) {
-        if (filter_var($correo, FILTER_VALIDATE_EMAIL)) {
-            $asistentes[] = ['email' => $correo];
-        }
+    $correoPostulanteEvento = trim((string) ($datos['correoPostulante'] ?? ''));
+    if (filter_var($correoPostulanteEvento, FILTER_VALIDATE_EMAIL)) {
+        $asistentes[] = ['email' => $correoPostulanteEvento];
     }
 
     $evento = [

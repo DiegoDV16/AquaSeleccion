@@ -142,8 +142,21 @@ try {
 
     $nombreCandidato = trim((string) $candidatoFila['nombres'] . ' ' . (string) $candidatoFila['apellidoPaterno']);
 
+    $correoAgenda = (string) $evaluadorFila['correo'];
+    $consultaGoogle = $pdo->prepare(
+        'SELECT correoGoogle
+           FROM evaluador_google_oauth
+          WHERE idUsuario = :idEvaluador
+          LIMIT 1'
+    );
+    $consultaGoogle->execute([':idEvaluador' => (int) $evaluadorFila['idUsuario']]);
+    $correoGoogle = trim((string) $consultaGoogle->fetchColumn());
+    if ($correoGoogle !== '' && filter_var($correoGoogle, FILTER_VALIDATE_EMAIL)) {
+        $correoAgenda = $correoGoogle;
+    }
+
     try {
-        $agenda = agendarEvaluacion($nombreCandidato, (string) $evaluadorFila['correo']);
+        $agenda = agendarEvaluacion($nombreCandidato, $correoAgenda);
     } catch (RuntimeException $e) {
         $pdo->rollBack();
         responder(['ok' => false, 'mensaje' => $e->getMessage()], 502);
