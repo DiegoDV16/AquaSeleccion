@@ -582,7 +582,7 @@ export default function AdminUsuarios() {
                 </div>
                 <form method="POST" action="backend/api/usuarios/c_usuario.php" onSubmit={manejarGuardarCrear} encType="application/x-www-form-urlencoded">
                   <div className="modal-body">
-                    <div className="p-3 mb-3 rounded" style={{ border: '2px solid #198754', background: '#f8f9fa' }}>
+                    <div className="p-3 mb-3 rounded" style={{ border: '1px solid #dde2e6', background: '#f8f9fa' }}>
                       <div className="row g-3">
                         <div className="col-md-6">
                           <label className="form-label" htmlFor="crear-idRol">Rol</label>
@@ -629,7 +629,7 @@ export default function AdminUsuarios() {
                       </div>
                     )}
 
-                    <div className="p-3 mb-3 rounded" style={{ border: '2px solid #198754', background: '#f8f9fa' }}>
+                    <div className="p-3 mb-3 rounded" style={{ border: '1px solid #dde2e6', background: '#f8f9fa' }}>
                       <h6 className="mb-2">Nombre y Apellidos</h6>
                       <div className="row g-3">
                         <div className="col-md-4">
@@ -670,7 +670,7 @@ export default function AdminUsuarios() {
                       </div>
                     </div>
 
-                    <div className="p-3 mb-0 rounded" style={{ border: '2px solid #198754', background: '#f8f9fa' }}>
+                    <div className="p-3 mb-0 rounded" style={{ border: '1px solid #dde2e6', background: '#f8f9fa' }}>
                       <h6 className="mb-2">Correo y Contraseña</h6>
                       <div className="row g-3">
                         <div className="col-md-6">
@@ -741,7 +741,7 @@ export default function AdminUsuarios() {
                 <form method="POST" action="backend/api/usuarios/u_usuario.php" onSubmit={manejarGuardarEditar} encType="application/x-www-form-urlencoded">
                   <input type="hidden" name="idUsuario" value={formularioEditar.idUsuario} />
                   <div className="modal-body">
-                    <div className="p-3 mb-3 rounded" style={{ border: '2px solid #ffc107', background: '#f8f9fa' }}>
+                    <div className="p-3 mb-3 rounded" style={{ border: '1px solid #dde2e6', background: '#f8f9fa' }}>
                       <div className="row g-3">
                         <div className="col-md-6">
                           <label className="form-label" htmlFor="editar-idRol">Rol</label>
@@ -788,7 +788,7 @@ export default function AdminUsuarios() {
                       </div>
                     )}
 
-                    <div className="p-3 mb-3 rounded" style={{ border: '2px solid #ffc107', background: '#f8f9fa' }}>
+                    <div className="p-3 mb-3 rounded" style={{ border: '1px solid #dde2e6', background: '#f8f9fa' }}>
                       <h6 className="mb-2">Nombre y Apellidos</h6>
                       <div className="row g-3">
                         <div className="col-md-4">
@@ -829,7 +829,7 @@ export default function AdminUsuarios() {
                       </div>
                     </div>
 
-                    <div className="p-3 mb-0 rounded" style={{ border: '2px solid #ffc107', background: '#f8f9fa' }}>
+                    <div className="p-3 mb-0 rounded" style={{ border: '1px solid #dde2e6', background: '#f8f9fa' }}>
                       <h6 className="mb-2">Correo y Contraseña</h6>
                       <div className="row g-3">
                         <div className="col-md-6">
@@ -898,7 +898,7 @@ export default function AdminUsuarios() {
                   <button type="button" className="btn-close" aria-label="Cerrar" onClick={cerrarModalEliminar} disabled={eliminando}></button>
                 </div>
                 <div className="modal-body">
-                  <div className="p-3 mb-3 rounded" style={{ border: '2px solid #dc3545', background: '#f8f9fa' }}>
+                  <div className="p-3 mb-3 rounded" style={{ border: '1px solid #dde2e6', background: '#f8f9fa' }}>
                     <div className="mb-1">
                       <h6 className="mb-1">¿Estás seguro de eliminar este usuario?</h6>
                       <small className="text-muted">Esta acción no se puede deshacer.</small>
@@ -918,7 +918,7 @@ export default function AdminUsuarios() {
                     </div>
                   )}
 
-                  <div className="p-3 rounded" style={{ border: '2px solid #dc3545', background: '#f8f9fa' }}>
+                  <div className="p-3 rounded" style={{ border: '1px solid #dde2e6', background: '#f8f9fa' }}>
                     <div className="mb-2">
                       <span className="fw-semibold">Nombre:</span> {usuarioEliminar.nombre}
                     </div>
