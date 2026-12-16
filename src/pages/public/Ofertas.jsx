@@ -113,7 +113,7 @@ export default function Ofertas() {
             </Link>
             <div className="d-flex flex-wrap align-items-center gap-2">
               <a
-                href="backend/api/guias/descargar.php?guia=portal"
+                href="/backend/api/guias/descargar.php?guia=portal"
                 className="btn btn-soft btn-sm public-login-link"
                 download
               >

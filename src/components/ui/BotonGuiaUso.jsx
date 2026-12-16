@@ -4,7 +4,7 @@ export default function BotonGuiaUso({ guia, etiqueta = 'Guía de uso', classNam
   return (
     <a
       className={className}
-      href={`backend/api/guias/descargar.php?guia=${encodeURIComponent(guia)}`}
+      href={`/backend/api/guias/descargar.php?guia=${encodeURIComponent(guia)}`}
       download
     >
       <i className="bi bi-file-earmark-word me-1" aria-hidden="true" />
