@@ -4018,3 +4018,26 @@ padding-bottom: 1.25rem;
     flex-direction: column;
   }
 }
+
+.guia-download-card {
+  padding: 1.35rem;
+  border: 1px solid var(--aqua-border);
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fff 0%, #f8fafb 100%);
+  box-shadow: var(--aqua-shadow);
+  text-align: center;
+}
+
+.guia-download-card .stat-icon {
+  width: 48px;
+  height: 48px;
+  font-size: 1.25rem;
+}
+
+.guia-download-card h3 {
+  color: var(--aqua-primary-dark);
+}
+
+.guia-download-card small {
+  font-size: 0.72rem;
+}

@@ -7,6 +7,7 @@ import { PERMISOS_POR_MODULO as PERMISOS } from '../mock/catalogoRoles.js';
 import Login from '../pages/auth/Login.jsx';
 import Postular from '../pages/public/Postular.jsx';
 import Ofertas from '../pages/public/Ofertas.jsx';
+import GuiaUso from '../pages/guias/GuiaUso.jsx';
 
 import AdminDashboard from '../pages/admin/AdminDashboard.jsx';
 import AdminCandidatos from '../pages/admin/AdminCandidatos.jsx';
@@ -96,6 +97,20 @@ export default function AppRouter() {
             </RutaProtegida>
           }
         />
+        <Route
+          path="/admin/guia"
+          element={
+            <RutaProtegida rolesPermitidos={PERMISOS.ADMINISTRADOR}>
+              <GuiaUso
+                guia="administrador"
+                modulo="Administrador"
+                archivo="Guia_uso_Administrador.docx"
+                descripcion="Aprende a configurar ofertas, usuarios y candidatos, y a supervisar el flujo completo."
+                secciones={['Acceso y seguridad', 'Panel general', 'Gestión de ofertas', 'Candidatos y postulaciones internas', 'Usuarios y roles', 'Historial y auditoría', 'Estados, seguridad y preguntas frecuentes']}
+              />
+            </RutaProtegida>
+          }
+        />
 
         {/* Modulo Analista de Reclutamiento */}
         <Route
@@ -127,6 +142,20 @@ export default function AppRouter() {
           element={
             <RutaProtegida rolesPermitidos={PERMISOS.ANALISTA}>
               <AnalistaNuevaSolicitud />
+            </RutaProtegida>
+          }
+        />
+        <Route
+          path="/analista/guia"
+          element={
+            <RutaProtegida rolesPermitidos={PERMISOS.ANALISTA}>
+              <GuiaUso
+                guia="analista"
+                modulo="Analista"
+                archivo="Guia_uso_Analista.docx"
+                descripcion="Revisa cómo gestionar candidatos, crear solicitudes y acompañar la evaluación."
+                secciones={['Acceso y bandeja de solicitudes', 'Candidatos y postulaciones', 'Crear y asignar una solicitud', 'Detalle, seguimiento y revisión', 'Estados, seguridad y preguntas frecuentes']}
+              />
             </RutaProtegida>
           }
         />
@@ -164,12 +193,40 @@ export default function AppRouter() {
             </RutaProtegida>
           }
         />
+        <Route
+          path="/evaluador/guia"
+          element={
+            <RutaProtegida rolesPermitidos={PERMISOS.EVALUADOR}>
+              <GuiaUso
+                guia="evaluador"
+                modulo="Evaluador"
+                archivo="Guia_uso_Evaluador.docx"
+                descripcion="Consulta el flujo de entrevista, transcripción, evaluación y envío a Jefatura."
+                secciones={['Acceso y mis solicitudes', 'Google Meet y Calendar', 'Entrevista, consentimiento y transcripción', 'Evaluación psicolaboral', 'Guardar, finalizar y enviar a Jefatura', 'Estados, seguridad y preguntas frecuentes']}
+              />
+            </RutaProtegida>
+          }
+        />
 
         <Route
           path="/jefatura/resoluciones"
           element={
             <RutaProtegida rolesPermitidos={PERMISOS.JEFATURA}>
               <JefaturaResoluciones />
+            </RutaProtegida>
+          }
+        />
+        <Route
+          path="/jefatura/guia"
+          element={
+            <RutaProtegida rolesPermitidos={PERMISOS.JEFATURA}>
+              <GuiaUso
+                guia="jefatura"
+                modulo="Jefatura"
+                archivo="Guia_uso_Jefatura.docx"
+                descripcion="Revisa cómo analizar evidencia y registrar la decisión final de cada postulante."
+                secciones={['Acceso y postulantes pendientes', 'Revisar el detalle de una evaluación', 'Decidir la selección final', 'Seguimiento, usuarios e historial', 'Estados, seguridad y preguntas frecuentes']}
+              />
             </RutaProtegida>
           }
         />
